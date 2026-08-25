@@ -6,6 +6,18 @@
 
 ![Banner](docs/assets/banner.png)
 
+## 📸 游戏截图
+
+| 主菜单 | 游戏画面 |
+| --- | --- |
+| ![主菜单](test-screenshots/final-menu.png) | ![游戏画面](test-screenshots/02-game.png) |
+
+| 黑客终端对话 | 解谜工作台 |
+| --- | --- |
+| ![黑客终端](test-screenshots/hacker-ghost-dialogue.png) | ![十六进制工作台](test-screenshots/chapter-03-hex-workspace.png) |
+
+更多截图见 [`test-screenshots/`](test-screenshots/)。
+
 ---
 
 ## ✨ 特性
