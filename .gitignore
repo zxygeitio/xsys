@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Generated placeholders (regenerate with npm run placeholders)
+# assets/**/*.png
+# assets/**/*.svg
+# !assets/.gitkeep
+
+# Saves (runtime)
+saves/*
+!saves/.gitkeep
+release/*.zip

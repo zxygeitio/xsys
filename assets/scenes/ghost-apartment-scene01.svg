@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <!-- 背景 -->
+  <rect width="1920" height="1080" fill="#0a0a14"/>
+
+  <!-- 棋盘格图案 -->
+  <defs>
+    <pattern id="checker" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#0a0a14"/>
+      <rect width="16" height="16" fill="#1a0a2e"/>
+      <rect x="16" y="16" width="16" height="16" fill="#1a0a2e"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#checker)" opacity="0.5"/>
+
+  <!-- 占位色块 -->
+  <rect x="920" y="500" width="80" height="80" fill="#1a0a2e" opacity="0.6"/>
+
+  <!-- 边框 -->
+  <rect x="2" y="2" width="1916" height="1076" fill="none" stroke="#1a0a2e" stroke-width="2" stroke-dasharray="8,4"/>
+
+  <!-- 标签 -->
+  <text x="960" y="1064"
+        font-family="Courier New, monospace"
+        font-size="108"
+        fill="#1a0a2e"
+        text-anchor="middle"
+        font-weight="bold">SCENE 01</text>
+
+  <!-- 尺寸信息 -->
+  <text x="960" y="620"
+        font-family="Courier New, monospace"
+        font-size="72"
+        fill="#8a8aa2"
+        text-anchor="middle">1920 × 1080 · PLACEHOLDER</text>
+</svg>
