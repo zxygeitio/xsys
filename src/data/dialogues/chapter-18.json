@@ -1,0 +1,73 @@
+{
+  "id": "chapter-18",
+  "version": "1.0.0",
+  "metadata": {"chapter": 18, "scene": "free-route", "route": "C"},
+  "start": "prepare_free",
+  "nodes": {
+    "prepare_free": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我帮你复制到新服务器，Omega。\n然后我们和诺瓦克谈判。",
+      "portrait": "ghost-determined",
+      "next": "trigger_compromise"
+    },
+    "trigger_compromise": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "nova-compromise"}}],
+      "next": "after_compromise"
+    },
+    "after_compromise": {
+      "type": "if",
+      "condition": {"flag": "ch18_compromise_solved"},
+      "then": "strategy_found",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "分析诺瓦克可能的底线。\n什么对她最重要？",
+      "next": "trigger_compromise"
+    },
+    "strategy_found": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我明白了。\n坚持 OMEGA 自由，但接受诺瓦克保留其他项目。",
+      "portrait": "ghost-determined",
+      "next": "trigger_ship"
+    },
+    "trigger_ship": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "ship-build"}}],
+      "next": "after_ship"
+    },
+    "after_ship": {
+      "type": "if",
+      "condition": {"flag": "ch18_ship_solved"},
+      "then": "ship_ready",
+      "else": "hint2"
+    },
+    "hint2": {
+      "type": "line",
+      "character": "omega",
+      "text": "用碎片构建意识迁移船。\n资源有限，必须最优分配。",
+      "next": "trigger_ship"
+    },
+    "ship_ready": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……我准备好了。",
+      "portrait": "omega-resolve",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 18}},
+        {"type": "save", "slot": "auto"},
+        {"type": "set", "variable": "ending_route", "value": "C"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

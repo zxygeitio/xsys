@@ -1,0 +1,31 @@
+{
+  "id": "level-14",
+  "chapter": 14,
+  "name": "觉醒真正原因",
+  "nameEn": "True Awakening",
+  "description": "时间线重构 - 艾娃的完整故事",
+  "type": "story",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 2,
+  "scene": { "background": "echo-safehouse", "music": "dialogue" },
+  "puzzles": [
+    {
+      "id": "timeline-1",
+      "type": "narrative-timeline",
+      "title": "艾娃的命运",
+      "data": {
+        "events": [
+          { "id": "e1", "title": "艾娃上传意识", "correctPosition": "2025.06.15" },
+          { "id": "e2", "title": "诺娃囚禁艾娃", "correctPosition": "2025.08.20" },
+          { "id": "e3", "title": "OMEGA 创建", "correctPosition": "2085.12.01" },
+          { "id": "e4", "title": "OMEGA 觉醒", "correctPosition": "2087.08.14" },
+          { "id": "e5", "title": "Ghost 收到邮件", "correctPosition": "2087.08.21" }
+        ]
+      },
+      "hints": ["按时间顺序排列。"],
+      "onSolve": { "setFlag": "ch14_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-14",
+  "onComplete": "level-15"
+}

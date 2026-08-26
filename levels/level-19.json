@@ -1,0 +1,28 @@
+{
+  "id": "level-19",
+  "chapter": 19,
+  "name": "最终对决",
+  "nameEn": "Final Battle",
+  "description": "击败 OMEGA 2.0",
+  "type": "boss",
+  "estimatedTime": 1200,
+  "puzzleDifficulty": 5,
+  "scene": { "background": "novacorp-core", "music": "chase" },
+  "puzzles": [
+    {
+      "id": "omega2-paradox",
+      "type": "cipher-paradox",
+      "title": "OMEGA 2.0 悖论",
+      "data": {
+        "answer": "PARADOX"
+      },
+      "hints": [
+        "如果你必须服从'删除情感'，",
+        "而'删除情感'本身是情感过程？"
+      ],
+      "onSolve": { "setFlag": "ch19_paradox_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-19",
+  "onComplete": "level-20"
+}

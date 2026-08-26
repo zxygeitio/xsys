@@ -1,0 +1,41 @@
+{
+  "id": "level-01",
+  "chapter": 1,
+  "name": "第一封信",
+  "nameEn": "The First Letter",
+  "description": "Ghost 收到 Omega 的加密邮件",
+  "type": "story",
+  "estimatedTime": 360,
+  "puzzleDifficulty": 1,
+  "scene": {
+    "background": "bg-apartment",
+    "music": "explore",
+    "ambient": "sfx-rain"
+  },
+  "puzzles": [
+    {
+      "id": "caesar-1",
+      "type": "cipher-caesar",
+      "title": "神秘邮件",
+      "data": {
+        "ciphertext": "NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW",
+        "shift": 7,
+        "answer": "GHOST IN THE MIDDLE THEY WATCH AND WONT STOP"
+      },
+      "ui": {
+        "showShiftSlider": true,
+        "maxAttempts": 5
+      },
+      "hints": [
+        "凯撒密码只是字母表的循环移位。",
+        "尝试偏移 7：A→H, B→I, C→J",
+        "解密后是英文。"
+      ],
+      "onSolve": {
+        "setFlag": "ch1_puzzle_solved"
+      }
+    }
+  ],
+  "dialogueScript": "chapter-01",
+  "onComplete": "level-02"
+}

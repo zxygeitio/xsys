@@ -1,0 +1,39 @@
+{
+  "id": "level-06",
+  "chapter": 6,
+  "name": "数字卫兵",
+  "nameEn": "Sentinel",
+  "description": "击败 Sentinel",
+  "type": "story",
+  "estimatedTime": 720,
+  "puzzleDifficulty": 3,
+  "scene": {
+    "background": "cyberspace",
+    "music": "chase"
+  },
+  "puzzles": [
+    {
+      "id": "circuit-1",
+      "type": "logic-circuit",
+      "title": "Sentinel 决策矩阵",
+      "data": {
+        "inputs": ["A", "B", "C"],
+        "outputs": ["RESULT"],
+        "truthTable": {
+          "000": false, "001": false, "010": false, "100": false, "111": false
+        },
+        "expected": true,
+        "gatePalette": ["AND", "OR", "NOT", "XOR", "NAND"],
+        "maxGates": 4,
+        "targetOutput": "RESULT"
+      },
+      "hints": [
+        "Sentinel 只在所有输入相同时通过。",
+        "其他情况拒绝——构造一个 XOR：相同→false，不同→true。"
+      ],
+      "onSolve": { "setFlag": "ch6_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-06",
+  "onComplete": "level-07"
+}

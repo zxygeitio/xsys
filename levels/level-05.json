@@ -1,0 +1,33 @@
+{
+  "id": "level-05",
+  "chapter": 5,
+  "name": "进入网络空间",
+  "nameEn": "Enter Cyberspace",
+  "description": "穿越到数字世界",
+  "type": "story",
+  "estimatedTime": 720,
+  "puzzleDifficulty": 2,
+  "scene": {
+    "background": "cyberspace",
+    "music": "reveal"
+  },
+  "puzzles": [
+    {
+      "id": "bridge-connect-1",
+      "type": "visual-connect-path",
+      "title": "连接数据桥",
+      "data": {
+        "nodes": 8,
+        "source": "n0",
+        "targets": ["n7"]
+      },
+      "hints": [
+        "每个断点对应艾娃的一段记忆。",
+        "连接所有节点形成完整路径。"
+      ],
+      "onSolve": { "setFlag": "ch5_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-05",
+  "onComplete": "level-06"
+}

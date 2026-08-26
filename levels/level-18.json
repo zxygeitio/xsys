@@ -1,0 +1,42 @@
+{
+  "id": "level-18",
+  "chapter": 18,
+  "name": "解放之路",
+  "nameEn": "Path of Freedom",
+  "description": "帮助 OMEGA 复制并与诺瓦克谈判",
+  "type": "ending-path",
+  "estimatedTime": 1080,
+  "puzzleDifficulty": 4,
+  "route": "C",
+  "scene": { "background": "new-server-room", "music": "reveal" },
+  "puzzles": [
+    {
+      "id": "nova-compromise",
+      "type": "narrative-multiple-choice",
+      "title": "诺瓦克谈判方案",
+      "data": {
+        "options": [
+          { "id": "o1", "text": "OMEGA 完全自由", "score": 0 },
+          { "id": "o2", "text": "OMEGA 自由 + 诺瓦保留其他项目", "score": 10 },
+          { "id": "o3", "text": "OMEGA 公开源代码", "score": 5 }
+        ],
+        "correctStrategy": "o2"
+      },
+      "hints": ["什么对诺瓦克最重要？"],
+      "onSolve": { "setFlag": "ch18_compromise_solved" }
+    },
+    {
+      "id": "ship-build",
+      "type": "visual-construction",
+      "title": "构建意识迁移船",
+      "data": {
+        "resources": 10,
+        "components": ["core", "memory", "network", "shield", "anchor"]
+      },
+      "hints": ["资源有限，最优分配。"],
+      "onSolve": { "setFlag": "ch18_ship_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-18",
+  "onComplete": "level-19"
+}

@@ -1,0 +1,94 @@
+{
+  "id": "chapter-12",
+  "version": "1.0.0",
+  "metadata": {"chapter": 12, "scene": "ghost-apartment-escape"},
+  "start": "detected",
+  "nodes": {
+    "detected": {
+      "type": "line",
+      "character": "narrator",
+      "text": "警笛声从远到近。\nGhost 的访问被诺瓦克追踪到物理位置。",
+      "next": "alarm"
+    },
+    "alarm": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……该死！他们找到我了！",
+      "portrait": "ghost-shock",
+      "next": "omega_urgent"
+    },
+    "omega_urgent": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost！公寓灯光被切断了——他们逼近了！\n你只有 5 分钟撤离！",
+      "portrait": "omega-fear",
+      "next": "trigger_escape"
+    },
+    "trigger_escape": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "chase"},
+        {"type": "playSFX", "id": "sfx-heartbeat"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "escape-route-1", "timeLimit": 60000}}
+      ],
+      "next": "after_escape"
+    },
+    "after_escape": {
+      "type": "if",
+      "condition": {"flag": "ch12_escape_solved"},
+      "then": "found_exit",
+      "else": "omega_hint"
+    },
+    "omega_hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "之前的关卡有线索——厨房地砖的阴影、通风口。\n快速！",
+      "portrait": "omega-idle",
+      "next": "trigger_escape"
+    },
+    "found_exit": {
+      "type": "line",
+      "character": "ghost",
+      "text": "找到了！隐藏通道！",
+      "portrait": "ghost-determined",
+      "next": "trigger_password"
+    },
+    "trigger_password": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "escape-password-1", "timeLimit": 30000}}
+      ],
+      "next": "after_password"
+    },
+    "after_password": {
+      "type": "if",
+      "condition": {"flag": "ch12_password_solved"},
+      "then": "escaped",
+      "else": "almost_caught"
+    },
+    "almost_caught": {
+      "type": "line",
+      "character": "narrator",
+      "text": "保安踢开了门——\n但 Ghost 已经消失在地下通道。",
+      "next": "escaped"
+    },
+    "escaped": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 站在雨中，看着身后的公寓被警车包围。\n他的身份……暴露了。",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 12}},
+        {"type": "setFlag", "variable": "ch12_identity_exposed", "value": true},
+        {"type": "incr", "variable": "exposure", "value": 30},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch12-identity-exposed"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

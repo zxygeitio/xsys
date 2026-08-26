@@ -1,0 +1,35 @@
+{
+  "id": "level-02",
+  "chapter": 2,
+  "name": "初次对话",
+  "nameEn": "First Contact",
+  "description": "验证 Ghost 身份 - π 数字序列",
+  "type": "story",
+  "estimatedTime": 420,
+  "puzzleDifficulty": 1,
+  "scene": {
+    "background": "bg-apartment",
+    "music": "dialogue"
+  },
+  "puzzles": [
+    {
+      "id": "sequence-1",
+      "type": "logic-sequence",
+      "title": "艾娃的数列",
+      "data": {
+        "sequence": [3, 1, 4, 1, 5, null, 9, 2, 6],
+        "missingIndex": 5,
+        "answer": 9,
+        "description": "3, 1, 4, 1, 5, ?, 9, 2, 6..."
+      },
+      "hints": [
+        "这不是数学题，是艾娃的研究领域。",
+        "3.14159265358979... 这个数字叫什么名字？",
+        "缺失位置的下一个数字是 9。"
+      ],
+      "onSolve": { "setFlag": "ch2_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-02",
+  "onComplete": "level-03"
+}

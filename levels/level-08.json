@@ -1,0 +1,27 @@
+{
+  "id": "level-08",
+  "chapter": 8,
+  "name": "奥米加 2.0",
+  "nameEn": "OMEGA 2.0",
+  "description": "发现 OMEGA 2.0 计划",
+  "type": "story",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 2,
+  "scene": { "background": "novacorp-rd", "music": "puzzle" },
+  "puzzles": [
+    {
+      "id": "vigenere-1",
+      "type": "cipher-vigenere",
+      "title": "OMEGA 2.0 启动密钥",
+      "data": {
+        "ciphertext": "QKEMBQ DJ EQEMX...",
+        "key": "OMEGA",
+        "answer": "GHOST OF MIND"
+      },
+      "hints": ["试试用 'OMEGA' 作为密钥。"],
+      "onSolve": { "setFlag": "ch8_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-08",
+  "onComplete": "level-09"
+}

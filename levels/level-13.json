@@ -1,0 +1,39 @@
+{
+  "id": "level-13",
+  "chapter": 13,
+  "name": "数字逃亡",
+  "nameEn": "Digital Escape",
+  "description": "在监控网络中找出盲区",
+  "type": "story",
+  "estimatedTime": 840,
+  "puzzleDifficulty": 3,
+  "scene": { "background": "neo-tokyo-street", "music": "chase" },
+  "puzzles": [
+    {
+      "id": "camera-blind-1",
+      "type": "logic-grid",
+      "title": "监控盲区",
+      "data": {
+        "gridSize": 10,
+        "cameras": 15,
+        "playerPath": "path-to-exit"
+      },
+      "hints": ["避开所有摄像头。"],
+      "onSolve": { "setFlag": "ch13_blind_solved" }
+    },
+    {
+      "id": "echo-recognition-1",
+      "type": "visual-spot-difference",
+      "title": "Echo 的标记",
+      "data": {
+        "differences": [
+          { "id": "d1", "x": 640, "y": 360, "radius": 25 }
+        ]
+      },
+      "hints": ["Echo 用青色标记。"],
+      "onSolve": { "setFlag": "ch13_recognition_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-13",
+  "onComplete": "level-14"
+}

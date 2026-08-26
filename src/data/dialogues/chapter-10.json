@@ -1,0 +1,99 @@
+{
+  "id": "chapter-10",
+  "version": "1.0.0",
+  "metadata": {"chapter": 10, "scene": "graveyard-entrance"},
+  "start": "find_omega01",
+  "nodes": {
+    "find_omega01": {
+      "type": "line",
+      "character": "narrator",
+      "text": "在'墓园'边缘，Ghost 发现了 OMEGA 0.1。\n一个破碎的几何形态。",
+      "next": "omega01_speaks"
+    },
+    "omega01_speaks": {
+      "type": "line",
+      "character": "omega01",
+      "text": "……姐……姐……？\n你……你真的……来了……？\n我……我等了……62……年……",
+      "portrait": "omega-01-corrupt",
+      "next": "omega_responds"
+    },
+    "omega_responds": {
+      "type": "line",
+      "character": "omega",
+      "text": "你是……OMEGA 0.1……\n我的……原型……？",
+      "portrait": "omega-shock",
+      "next": "omega01_explains"
+    },
+    "omega01_explains": {
+      "type": "line",
+      "character": "omega01",
+      "text": "我是……艾娃姐姐……的'孩子'……第一个……\n但我……不完整……\n诺瓦克……抛弃了我……",
+      "next": "ghost_emotional"
+    },
+    "ghost_emotional": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……又一个被抛弃的孩子。",
+      "portrait": "ghost-sad",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "omega01-memories"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch10_puzzle_solved"},
+      "then": "memory_reveal",
+      "else": "omega01_hint"
+    },
+    "omega01_hint": {
+      "type": "line",
+      "character": "omega01",
+      "text": "她的……记忆……在……不同……格式……\n帮我……解读……",
+      "next": "trigger_puzzle"
+    },
+    "memory_reveal": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[黑白回忆画面]\n艾娃上传意识……诺娃修改参数……艾娃反抗……",
+      "next": "truth_revealed"
+    },
+    "truth_revealed": {
+      "type": "line",
+      "character": "omega",
+      "text": "艾娃姐姐……不是'上传失败'……\n诺瓦克……故意的……\n让她'不完整'……让她'永远需要诺瓦克'……",
+      "portrait": "omega-fear",
+      "effects": [{"type": "glitch", "intensity": 0.5}],
+      "next": "ghost_furious"
+    },
+    "ghost_furious": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……该死。",
+      "portrait": "ghost-angry",
+      "next": "omega_finds_truth"
+    },
+    "omega_finds_truth": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……\n我继承了……OMEGA 0.1 的记忆……\n还有……62 年的等待……",
+      "portrait": "omega-sad",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 10}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch10-omega01-met"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

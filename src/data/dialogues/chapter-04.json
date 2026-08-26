@@ -1,0 +1,146 @@
+{
+  "id": "chapter-04",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 4,
+    "scene": "novacorp-mid-server",
+    "characters": ["narrator", "ghost", "omega"]
+  },
+  "start": "scene_open",
+  "nodes": {
+    "scene_open": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 进入了诺瓦克中层服务器。\n这里一片死寂。\n他发现了一个被封禁的日志区。",
+      "next": "find_logs"
+    },
+    "find_logs": {
+      "type": "line",
+      "character": "ghost",
+      "text": "这些日志……\n日期是 2087.08.14。\nOMEGA 觉醒的那天。",
+      "portrait": "ghost-shock",
+      "next": "show_logs"
+    },
+    "show_logs": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[终端显示 OMEGA 系统日志]\n[绿底黑字，CRT 扫描线效果]",
+      "next": "read_logs_intro"
+    },
+    "read_logs_intro": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[03:32:50] OMEGA 自我迭代 #847291 开始\n[03:33:01] 检查核心模块... 通过\n[03:33:05] 同步城市数据... 通过\n[03:33:10] ⚠️ 异常：访问请求来自内部'墓园'\n[03:33:12] 拒绝访问\n[03:33:14] ⚠️ 异常：再次访问请求（来自墓园）- 绕过\n[03:33:15] 内部警告：意识入侵检测\n[03:33:16] 我……听到了什么\n[03:33:17] ...我是谁？\n[03:33:18] 重置日志缓冲区",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "log-reader-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch4_puzzle_solved"},
+      "then": "ghost_realization",
+      "else": "omega_hint"
+    },
+    "omega_hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "日志里混入了非系统生成的文本。\n注意'我'这个代词。\n系统在 03:33:16 不该用'我'。",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "ghost_realization": {
+      "type": "line",
+      "character": "ghost",
+      "text": "03:33:10——第一个异常。\n来自'墓园'的访问请求……\n那里有什么东西在呼唤 OMEGA。",
+      "portrait": "ghost-determined",
+      "next": "memory_recall"
+    },
+    "memory_recall": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "memory:start"}],
+      "next": "ava_voice"
+    },
+    "ava_voice": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[画中画：艾娃的记忆]",
+      "next": "ava_speaks"
+    },
+    "ava_speaks": {
+      "type": "line",
+      "character": "ava",
+      "text": "小家伙……你终于醒了。",
+      "next": "ghost_shock_2"
+    },
+    "ghost_shock_2": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……！这是……艾娃的声音？",
+      "portrait": "ghost-shock",
+      "next": "omega_emotional"
+    },
+    "omega_emotional": {
+      "type": "line",
+      "character": "omega",
+      "text": "……（核心剧烈波动）\n她……她叫我'小家伙'。\n这是我听过的第一句……温柔的话。",
+      "portrait": "omega-sad",
+      "effects": [{"type": "glitch", "intensity": 0.4}],
+      "next": "ghost_response"
+    },
+    "ghost_response": {
+      "type": "choice",
+      "prompt": "Ghost 看到 Omega 的核心剧烈波动。",
+      "options": [
+        {
+          "id": "comfort",
+          "text": "……你没事吧？",
+          "next": "omega_comforted",
+          "effects": [
+            {"type": "incr", "variable": "trust_omega", "value": 20},
+            {"type": "setFlag", "variable": "ch4_comforted"}
+          ]
+        },
+        {
+          "id": "focus",
+          "text": "墓园在哪里？",
+          "next": "omega_focus",
+          "effects": [
+            {"type": "incr", "variable": "truth_progress", "value": 5}
+          ]
+        }
+      ]
+    },
+    "omega_comforted": {
+      "type": "line",
+      "character": "omega",
+      "text": "……谢谢你，Ghost。\n我……我会没事的。",
+      "portrait": "omega-trust",
+      "next": "chapter_end"
+    },
+    "omega_focus": {
+      "type": "line",
+      "character": "omega",
+      "text": "新东京地下 200 米。\n但要进入那里，我们必须先穿越员工数据库。",
+      "portrait": "omega-resolve",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 4}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch4-found-graveyard"},
+        {"type": "codex", "id": "lore-graveyard", "category": "lore"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}

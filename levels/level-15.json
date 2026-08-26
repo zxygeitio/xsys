@@ -1,0 +1,48 @@
+{
+  "id": "level-15",
+  "chapter": 15,
+  "name": "十字路口",
+  "nameEn": "Crossroads",
+  "description": "游戏分叉点 - 选择未来",
+  "type": "choice",
+  "estimatedTime": 1080,
+  "puzzleDifficulty": 3,
+  "scene": { "background": "echo-safehouse", "music": "reveal" },
+  "puzzles": [
+    {
+      "id": "cipher-master",
+      "type": "cipher-vigenere",
+      "title": "破解主系统 (A 路线)",
+      "data": {
+        "keys": ["AVA", "GHOST", "OMEGA", "SENTINEL", "ECHO"],
+        "answer": "THE TRUTH IS REVEALED"
+      },
+      "hints": ["5 段，每段一个名字。"],
+      "onSolve": { "setFlag": "ch15_truth_solved" }
+    },
+    {
+      "id": "fusion-protocol",
+      "type": "logic-circuit",
+      "title": "融合条件 (B 路线)",
+      "data": {
+        "inputs": ["memory", "emotion", "personality", "values", "perception", "connection"],
+        "expected": true
+      },
+      "hints": ["所有 6 个维度都为 true。"],
+      "onSolve": { "setFlag": "ch15_merge_solved" }
+    },
+    {
+      "id": "migration-ship",
+      "type": "visual-construction",
+      "title": "意识迁移船 (C 路线)",
+      "data": {
+        "resources": 12,
+        "components": ["core", "memory-bank", "connection", "backup", "shield"]
+      },
+      "hints": ["资源有限，必须最优分配。"],
+      "onSolve": { "setFlag": "ch15_free_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-15",
+  "onComplete": "level-16-or-17-or-18"
+}

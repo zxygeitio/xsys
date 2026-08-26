@@ -1,0 +1,26 @@
+{
+  "id": "level-09",
+  "chapter": 9,
+  "name": "深入层级",
+  "nameEn": "Deeper Layers",
+  "description": "还原楼层地图，找到墓园",
+  "type": "story",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 2,
+  "scene": { "background": "novacorp-deep-network", "music": "explore" },
+  "puzzles": [
+    {
+      "id": "map-jigsaw-1",
+      "type": "visual-jigsaw-map",
+      "title": "诺瓦克大厦地图",
+      "data": {
+        "pieceCount": 16,
+        "target": "complete-floor-plan"
+      },
+      "hints": ["找到通往墓园的隐藏通道。"],
+      "onSolve": { "setFlag": "ch9_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-09",
+  "onComplete": "level-10"
+}

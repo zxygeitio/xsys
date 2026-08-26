@@ -1,0 +1,111 @@
+{
+  "id": "chapter-13",
+  "version": "1.0.0",
+  "metadata": {"chapter": 13, "scene": "neo-tokyo-streets"},
+  "start": "street_escape",
+  "nodes": {
+    "street_escape": {
+      "type": "line",
+      "character": "narrator",
+      "text": "新东京街头。\nGhost 在雨中逃亡。\n诺瓦克的追捕无处不在。",
+      "next": "trigger_blind_puzzle"
+    },
+    "trigger_blind_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "camera-blind-1"}}
+      ],
+      "next": "after_blind"
+    },
+    "after_blind": {
+      "type": "if",
+      "condition": {"flag": "ch13_blind_solved"},
+      "then": "found_route",
+      "else": "omega_hint"
+    },
+    "omega_hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "诺瓦克有全覆盖的监控网络。\n找出盲区——\n那是你的逃生路径。",
+      "next": "trigger_blind_puzzle"
+    },
+    "found_route": {
+      "type": "line",
+      "character": "ghost",
+      "text": "监控盲区在这里——\nEcho 在哪里？",
+      "portrait": "ghost-determined",
+      "next": "trigger_recognition"
+    },
+    "trigger_recognition": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "echo-recognition-1"}}
+      ],
+      "next": "after_recognition"
+    },
+    "after_recognition": {
+      "type": "if",
+      "condition": {"flag": "ch13_recognition_solved"},
+      "then": "found_echo",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "Echo 用青色的灯作为标记。\n看招牌的隐藏符号。",
+      "next": "trigger_recognition"
+    },
+    "found_echo": {
+      "type": "line",
+      "character": "echo",
+      "text": "Ghost！这边的门开着 3 秒。\n快！",
+      "portrait": "echo-resolute",
+      "next": "ghost_runs"
+    },
+    "ghost_runs": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……谢了，Echo。",
+      "portrait": "ghost-trust",
+      "next": "arrive_safehouse"
+    },
+    "arrive_safehouse": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Echo 的安全屋——一个地下室改造的运营基地。\nEcho 第一次完整地展示了自己。",
+      "next": "echo_reveals"
+    },
+    "echo_reveals": {
+      "type": "line",
+      "character": "echo",
+      "text": "Ghost……我也是 SENTINEL 项目的成员。\n3 年前被解雇。\n和艾娃的意识备份被发现是同一天。",
+      "portrait": "echo-sad",
+      "next": "ghost_question"
+    },
+    "ghost_question": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……你也知道艾娃？",
+      "portrait": "ghost-shock",
+      "next": "echo_gives_tool"
+    },
+    "echo_gives_tool": {
+      "type": "line",
+      "character": "echo",
+      "text": "我一直在监控诺瓦克。\n这是给你的——一个新的'通行证'。\n用它可以绕过更多防线。",
+      "portrait": "echo-resolute",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 13}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch13-escaped-novacorp"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

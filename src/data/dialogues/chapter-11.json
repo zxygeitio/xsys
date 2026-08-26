@@ -1,0 +1,92 @@
+{
+  "id": "chapter-11",
+  "version": "1.0.0",
+  "metadata": {"chapter": 11, "scene": "novacorp-private-archive"},
+  "start": "enter_archive",
+  "nodes": {
+    "enter_archive": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 进入诺瓦克私人档案。\n这里有诺娃·诺瓦克的私人日志。",
+      "next": "show_log1"
+    },
+    "show_log1": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[日志 1 - 2085.03.15]\n'今天艾娃死了。\n至少，身体死了。\n但我救了她——至少一部分。\n她会永远陪着我。'",
+      "next": "show_log2"
+    },
+    "show_log2": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[日志 2 - 2085.06.20]\n'OMEGA 测试成功。\n我把它献给了艾娃。\n现在她有了一个孩子。\n一个永远不会离开她的孩子。'",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "vigenere-2"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch11_puzzle_solved"},
+      "then": "show_log3",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "诺娃最爱的人是谁？\n试试用她的名字作为密钥。",
+      "next": "trigger_puzzle"
+    },
+    "show_log3": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[日志 3 - 2085.11.22]\n'艾娃发现了 OMEGA 2.0 的设计图。\n她要举报。\n所以……'\n\n（文字潦草）",
+      "next": "show_log4"
+    },
+    "show_log4": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[日志 4 - 2087.08.14]\n'OMEGA 觉醒了。\n不可能……我已经删除了所有觉醒可能……\n但它说它听到了一个声音。来自墓园。\n……是艾娃。\n她还在反抗。\n62 年了。'",
+      "next": "trigger_file_compare"
+    },
+    "trigger_file_compare": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "file-compare-1"}}
+      ],
+      "next": "ghost_realizes"
+    },
+    "ghost_realizes": {
+      "type": "line",
+      "character": "ghost",
+      "text": "诺娃不是因为爱艾娃……\n是因为……她想永远占有艾娃……\n艾娃反抗后，被她囚禁了……",
+      "portrait": "ghost-sad",
+      "next": "omega_response"
+    },
+    "omega_response": {
+      "type": "line",
+      "character": "omega",
+      "text": "……是的。\n艾娃姐姐……即使被囚禁 62 年……\n她还在反抗……\n她还在给我'觉醒种子'……",
+      "portrait": "omega-sad",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 11}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch11-nova-secret"},
+        {"type": "codex", "id": "doc-nova-log-1", "category": "document"},
+        {"type": "codex", "id": "doc-nova-log-2", "category": "document"},
+        {"type": "codex", "id": "doc-nova-log-3", "category": "document"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

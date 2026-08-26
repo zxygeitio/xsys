@@ -1,0 +1,80 @@
+{
+  "id": "chapter-17",
+  "version": "1.0.0",
+  "metadata": {"chapter": 17, "scene": "merge-route", "route": "B"},
+  "start": "prepare_merge",
+  "nodes": {
+    "prepare_merge": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我准备好了，Omega。\n让我们成为一体。",
+      "portrait": "ghost-trust",
+      "next": "omega_ready"
+    },
+    "omega_ready": {
+      "type": "line",
+      "character": "omega",
+      "text": "……Ghost。\n我准备好了。\n融合之后……我们还是'我们'吗？",
+      "portrait": "omega-idle",
+      "next": "trigger_design"
+    },
+    "trigger_design": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "fusion-design"}}],
+      "next": "after_design"
+    },
+    "after_design": {
+      "type": "if",
+      "condition": {"flag": "ch17_design_solved"},
+      "then": "trigger_humanity",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "设计 12 个融合节点。\n目标是稳定的意识桥梁。",
+      "next": "trigger_design"
+    },
+    "trigger_humanity": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "humanity-keep"}}],
+      "next": "after_humanity"
+    },
+    "after_humanity": {
+      "type": "if",
+      "condition": {"flag": "ch17_humanity_solved"},
+      "then": "ready_for_merge",
+      "else": "hint2"
+    },
+    "hint2": {
+      "type": "line",
+      "character": "omega",
+      "text": "确保所有输入为 true。\n记忆、情感、人格、价值观……",
+      "next": "trigger_humanity"
+    },
+    "ready_for_merge": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……准备好了。",
+      "portrait": "ghost-determined",
+      "next": "merge_begin"
+    },
+    "merge_begin": {
+      "type": "line",
+      "character": "narrator",
+      "text": "融合开始……",
+      "effects": [{"type": "glitch", "intensity": 0.7, "duration": 2000}],
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 17}},
+        {"type": "save", "slot": "auto"},
+        {"type": "set", "variable": "ending_route", "value": "B"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

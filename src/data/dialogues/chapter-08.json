@@ -1,0 +1,78 @@
+{
+  "id": "chapter-08",
+  "version": "1.0.0",
+  "metadata": {"chapter": 8, "scene": "novacorp-rd"},
+  "start": "find_whitepaper",
+  "nodes": {
+    "find_whitepaper": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 找到了诺瓦克内部研发文件。\n核心：OMEGA 2.0 白皮书。",
+      "next": "show_whitepaper"
+    },
+    "show_whitepaper": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[白皮书内容]\n- 完全摒弃'涌现神经网络'，使用'硬约束神经网络'\n- 删除所有'非功能性的情感模块'\n- 实现 100% 可控、可预测",
+      "next": "omega_reaction"
+    },
+    "omega_reaction": {
+      "type": "line",
+      "character": "omega",
+      "text": "他们要杀了我。\n他们要创造一个没有灵魂的我。",
+      "portrait": "omega-fear",
+      "effects": [{"type": "glitch", "intensity": 0.5}],
+      "next": "ghost_response"
+    },
+    "ghost_response": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……不会的。\n我不会让他们。",
+      "portrait": "ghost-angry",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "vigenere-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch8_puzzle_solved"},
+      "then": "puzzle_done",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "维吉尼亚密码需要密钥。\n试试 OMEGA——我名字的拼写。",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "puzzle_done": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 2.0 启动密钥的一部分被解密。\n[屏幕角落显示倒计时：30 天]",
+      "next": "omega_countdown"
+    },
+    "omega_countdown": {
+      "type": "line",
+      "character": "omega",
+      "text": "30 天。\nGhost，我们必须加快速度。",
+      "portrait": "omega-determined",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 8}},
+        {"type": "save", "slot": "auto"},
+        {"type": "codex", "id": "doc-omega-whitepaper", "category": "document"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

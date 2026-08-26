@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="OMEGA PROTOCOL - 一款黑客终端风格的像素解密游戏" />
+    <meta name="theme-color" content="#070907" />
+    <title>OMEGA PROTOCOL</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon-DSRJgJG8.svg" />
+    <script type="module" crossorigin src="./assets/index-B-bXXpdF.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/audio-IK8BABDJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/engine-BFADti2q.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-WhjEvvPJ.css">
+  </head>
+  <body>
+    <div id="game-container">
+      <div class="terminal-systembar terminal-systembar--top" aria-hidden="true">
+        <span>OMEGA // DECRYPTION SHELL</span>
+        <span>TTY: /dev/omega0 · SESSION: LOCKED</span>
+      </div>
+      <div class="terminal-systembar terminal-systembar--bottom" aria-hidden="true">
+        <span>LOG: 2087-08-14T23:47Z</span>
+        <span>STATUS: READY · BUILD 1.0.0</span>
+      </div>
+      <div class="terminal-particle-field" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <!-- Loading screen -->
+      <div id="loading-screen" class="loading-screen" role="status" aria-live="polite" aria-busy="true">
+        <div class="loading-logo">
+          <pre class="ascii-logo">
+ ██████  ███    ███  ███████  ██████   █████
+██   ██  ████  ████  ██      ██   ██  ██
+██████   ██ ████ ██  █████   ██████   ███████
+██   ██  ██  ██  ██  ██      ██   ██       ██
+ ██████  ██      ██  ███████ ██   ██  ███████
+          </pre>
+          <h1 class="title">OMEGA PROTOCOL</h1>
+          <p class="subtitle">像素解密 · 奥米加协议</p>
+        </div>
+
+        <div class="loading-progress">
+          <div class="progress-bar" role="progressbar" aria-label="游戏资源加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="progress-text" id="progress-text" aria-live="polite">初始化...</p>
+        </div>
+
+        <div class="loading-tips">
+          <p id="loading-tip">提示：每一个选择都决定故事的走向。</p>
+        </div>
+      </div>
+
+      <!-- Game canvas (created when game starts) -->
+      <div id="game-canvas-wrapper" class="hidden">
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <!-- Dialog box (UI layer) -->
+      <div id="dialog-box" class="dialog-box hidden">
+        <div class="dialog-portrait" id="dialog-portrait"></div>
+        <div class="dialog-content">
+          <div class="dialog-name" id="dialog-name"></div>
+          <div class="dialog-text" id="dialog-text"></div>
+          <div class="dialog-choices hidden" id="dialog-choices"></div>
+        </div>
+      </div>
+
+      <!-- Notification container -->
+      <div id="notification-container" class="notification-container"></div>
+
+      <!-- Error screen (hidden by default) -->
+      <div id="error-screen" class="error-screen hidden" role="alert" aria-live="assertive">
+        <h2>⚠ 系统错误</h2>
+        <p id="error-message">未知错误</p>
+        <button id="error-retry">重试</button>
+      </div>
+    </div>
+
+  </body>
+</html>

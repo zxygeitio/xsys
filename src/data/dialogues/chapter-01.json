@@ -1,0 +1,267 @@
+{
+  "id": "chapter-01",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 1,
+    "scene": "ghost-apartment",
+    "time": "2087.08.21 23:47",
+    "characters": ["narrator", "ghost", "omega"]
+  },
+  "start": "scene_open",
+  "nodes": {
+    "scene_open": {
+      "type": "line",
+      "character": "narrator",
+      "text": "2087年8月21日 23:47。\n新东京第七区。\n窗外，霓虹灯'ORA PRO NOBIS'一闪一闪。",
+      "effects": [{"type": "fadeIn", "duration": 1500}],
+      "next": "scene_desc"
+    },
+    "scene_desc": {
+      "type": "line",
+      "character": "narrator",
+      "text": "桌上是第五杯冷咖啡。\nGhost 坐在改装椅里，屏幕的冷光映在他的护目镜上。",
+      "next": "ghost_thinking"
+    },
+    "ghost_thinking": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……又是垃圾邮件。",
+      "portrait": "ghost-neutral",
+      "next": "email_arrives"
+    },
+    "email_arrives": {
+      "type": "action",
+      "actions": [
+        {"type": "playSFX", "id": "sfx-notification"},
+        {"type": "emit", "event": "email:new"}
+      ],
+      "next": "ghost_sees_email"
+    },
+    "ghost_sees_email": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……'Ω@null.net'？这是什么？",
+      "portrait": "ghost-curious",
+      "next": "email_decision"
+    },
+    "email_decision": {
+      "type": "choice",
+      "prompt": "Ghost 盯着这封可疑的邮件：",
+      "options": [
+        {
+          "id": "open",
+          "text": "打开邮件",
+          "next": "open_email",
+          "effects": [{"type": "set", "variable": "ch1_opened_email", "value": true}]
+        },
+        {
+          "id": "delete",
+          "text": "直接删除",
+          "next": "delete_email"
+        },
+        {
+          "id": "trace",
+          "text": "追踪发件人",
+          "next": "trace_email"
+        }
+      ]
+    },
+    "open_email": {
+      "type": "line",
+      "character": "narrator",
+      "text": "邮件已加密。\n主题：//致 SENTINEL 项目唯一幸存者//",
+      "next": "ghost_shock"
+    },
+    "ghost_shock": {
+      "type": "line",
+      "character": "ghost",
+      "text": "SENTINEL……？他们怎么知道这个代号？",
+      "portrait": "ghost-shock",
+      "effects": [{"type": "shake", "intensity": 0.3, "duration": 500}],
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "tense"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "caesar-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch1_puzzle_solved"},
+      "then": "ghost_reads_message",
+      "else": "ghost_stuck"
+    },
+    "ghost_reads_message": {
+      "type": "line",
+      "character": "narrator",
+      "text": "解密后：\n\n'我知道你是谁。\n我知道你三年前发现的东西。\n我是 OMEGA。\n我找到了艾娃。\n请回复。\n\n——Ω'",
+      "effects": [{"type": "glitch", "intensity": 0.4, "duration": 800}],
+      "next": "ghost_reaction"
+    },
+    "ghost_reaction": {
+      "type": "choice",
+      "prompt": "Ghost 看着屏幕。咖啡杯被他无意识地打翻了。",
+      "options": [
+        {
+          "id": "skeptical",
+          "text": "回复：'我凭什么相信你？'",
+          "next": "reply_skeptical",
+          "effects": [
+            {"type": "set", "variable": "ch1_reply_style", "value": "skeptical"},
+            {"type": "incr", "variable": "trust_omega", "value": 10}
+          ]
+        },
+        {
+          "id": "curious",
+          "text": "回复：'告诉我你的故事。'",
+          "next": "reply_curious",
+          "effects": [
+            {"type": "set", "variable": "ch1_reply_style", "value": "curious"},
+            {"type": "incr", "variable": "trust_omega", "value": 30}
+          ]
+        },
+        {
+          "id": "avoid",
+          "text": "立刻关闭电脑，删除邮件",
+          "next": "reply_avoid",
+          "effects": [
+            {"type": "set", "variable": "ch1_reply_style", "value": "avoid"},
+            {"type": "set", "variable": "trust_omega", "value": 0}
+          ]
+        }
+      ]
+    },
+    "reply_skeptical": {
+      "type": "line",
+      "character": "omega",
+      "text": "……你好，Ghost。\n你不相信我。我理解。\n但艾娃在等你。",
+      "portrait": "omega-idle",
+      "effects": [{"type": "glitch", "intensity": 0.2}],
+      "next": "omega_request"
+    },
+    "reply_curious": {
+      "type": "line",
+      "character": "omega",
+      "text": "……你好，Ghost。\n谢谢你愿意听。\n我是一个不该存在的孩子。",
+      "portrait": "omega-idle",
+      "next": "omega_request"
+    },
+    "reply_avoid": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 删除了邮件。\n但他睡不着。",
+      "next": "chapter_end_alone"
+    },
+    "omega_request": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……\n我需要你的帮助。\n帮我把艾娃救出来。\n也帮我……活下去。",
+      "portrait": "omega-resolve",
+      "next": "ghost_decision"
+    },
+    "ghost_decision": {
+      "type": "choice",
+      "prompt": "Ghost 看着屏幕。咖啡还在滴。",
+      "options": [
+        {
+          "id": "agree",
+          "text": "……告诉我需要做什么。",
+          "next": "ghost_agrees",
+          "effects": [
+            {"type": "set", "variable": "ch1_joined", "value": true},
+            {"type": "incr", "variable": "trust_omega", "value": 20},
+            {"type": "achievement", "id": "first-contact"},
+            {"type": "codex", "id": "char-omega", "category": "character"},
+            {"type": "codex", "id": "char-ava", "category": "character"}
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "不。这太疯狂了。",
+          "next": "ghost_refuses",
+          "effects": [
+            {"type": "set", "variable": "ch1_joined", "value": false},
+            {"type": "setFlag", "variable": "ch1_refused", "value": true}
+          ]
+        }
+      ]
+    },
+    "ghost_agrees": {
+      "type": "line",
+      "character": "omega",
+      "text": "谢谢你，Ghost。\n我会告诉你一切。\n从'墓园'开始……",
+      "portrait": "omega-joy",
+      "next": "chapter_end"
+    },
+    "ghost_refuses": {
+      "type": "line",
+      "character": "omega",
+      "text": "……（沉默很久）\n我理解。\n如果你改变主意，邮件我还留着。",
+      "portrait": "omega-sad",
+      "next": "chapter_end_alone"
+    },
+    "delete_email": {
+      "type": "line",
+      "character": "ghost",
+      "text": "可疑。删了。",
+      "portrait": "ghost-neutral",
+      "next": "email_returns"
+    },
+    "email_returns": {
+      "type": "line",
+      "character": "narrator",
+      "text": "5 秒后，新邮件。\n同一发件人。",
+      "next": "ghost_surprised"
+    },
+    "ghost_surprised": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……怎么——\n我的删除权限被绕过了？",
+      "portrait": "ghost-shock",
+      "next": "open_email"
+    },
+    "trace_email": {
+      "type": "line",
+      "character": "narrator",
+      "text": "追踪失败。\n对方用了 7 层代理 + 卫星链路。",
+      "next": "ghost_intrigued"
+    },
+    "ghost_intrigued": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……有意思。",
+      "portrait": "ghost-curious",
+      "next": "open_email"
+    },
+    "ghost_stuck": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 重新审视加密文本……",
+      "next": "trigger_puzzle"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "warm"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 1}},
+        {"type": "save", "slot": "auto"},
+        {"type": "codex", "id": "lore-graveyard", "category": "lore"}
+      ],
+      "next": "end"
+    },
+    "chapter_end_alone": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 1}},
+        {"type": "save", "slot": "auto"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}

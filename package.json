@@ -1,0 +1,51 @@
+{
+  "name": "omega-protocol",
+  "version": "1.0.0",
+  "description": "Cyberpunk pixel decryption game - OMEGA PROTOCOL",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:unit": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
+    "test:coverage": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:all": "playwright test",
+    "playwright:install": "playwright install",
+    "test:all": "npm run test:unit && npm run test:e2e",
+    "lint": "eslint src/ tests/",
+    "lint:fix": "eslint src/ tests/ --fix",
+    "format": "prettier --write src/ tests/",
+    "validate": "node scripts/validate-data.js",
+    "audit:playability": "node scripts/audit-playability.mjs",
+    "audit:ui-performance": "node scripts/ui-performance-audit.mjs",
+    "audit:chapter-experience": "node scripts/chapter-experience-audit.mjs && node scripts/all-puzzle-workbench-smoke.mjs",
+    "placeholders": "node scripts/generate-placeholders.js",
+    "deploy": "npm run build && gh-pages -d dist"
+  },
+  "keywords": [
+    "game",
+    "pixel-art",
+    "cyberpunk",
+    "puzzle",
+    "visual-novel"
+  ],
+  "author": "OMEGA PROTOCOL Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "babel-jest": "^29.7.0",
+    "eslint": "^8.57.0",
+    "gh-pages": "^6.1.1",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "prettier": "^3.2.5",
+    "vite": "^5.1.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

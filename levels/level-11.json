@@ -1,0 +1,42 @@
+{
+  "id": "level-11",
+  "chapter": 11,
+  "name": "创始人日志",
+  "nameEn": "Founder's Logs",
+  "description": "解密诺娃的私人日志",
+  "type": "story",
+  "estimatedTime": 720,
+  "puzzleDifficulty": 2,
+  "scene": { "background": "novacorp-private-archive", "music": "reveal" },
+  "puzzles": [
+    {
+      "id": "vigenere-2",
+      "type": "cipher-vigenere",
+      "title": "诺娃的私人日志",
+      "data": {
+        "ciphertext": "ZBLFV KP JPNWYL...",
+        "key": "AVA",
+        "answer": "ALIVE OR ARTIFICIAL"
+      },
+      "hints": ["诺娃最爱的人是谁？"],
+      "onSolve": { "setFlag": "ch11_puzzle_solved" }
+    },
+    {
+      "id": "file-compare-1",
+      "type": "narrative-file-compare",
+      "title": "OMEGA 2.0 设计文档对比",
+      "data": {
+        "fileA": "v1.0-public",
+        "fileB": "v1.0-internal",
+        "differences": [
+          { "line": 5, "content": "删除情感模块" },
+          { "line": 12, "content": "硬约束" }
+        ]
+      },
+      "hints": ["找出两个版本的差异。"],
+      "onSolve": { "setFlag": "ch11_puzzle2_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-11",
+  "onComplete": "level-12"
+}

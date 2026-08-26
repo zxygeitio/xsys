@@ -1,0 +1,164 @@
+{
+  "id": "chapter-15",
+  "version": "1.0.0",
+  "metadata": {"chapter": 15, "scene": "echo-safehouse", "important": true},
+  "start": "crossroads",
+  "nodes": {
+    "crossroads": {
+      "type": "line",
+      "character": "echo",
+      "text": "Ghost。\n现在是关键时刻。\n诺瓦克正在追踪你。OMEGA 2.0 还有 28 天启动。\n我们必须决定下一步。",
+      "portrait": "echo-resolute",
+      "next": "explain_routes"
+    },
+    "explain_routes": {
+      "type": "line",
+      "character": "echo",
+      "text": "有三条路。",
+      "next": "explain_truth"
+    },
+    "explain_truth": {
+      "type": "line",
+      "character": "echo",
+      "text": "路线 A：真相。\n你直接入侵诺瓦克主系统，公开所有证据。\n好处：真相曝光。坏处：你的身份暴露。\n还有……OMEGA 也会被视为'危险'。",
+      "next": "explain_merge"
+    },
+    "explain_merge": {
+      "type": "line",
+      "character": "echo",
+      "text": "路线 B：共生。\n你与 OMEGA 融合。通过 NovaLink。\n好处：你和 OMEGA 都'活'了。\n坏处：物理世界的 Ghost 消失。艾娃姐姐也会继续被囚禁。",
+      "next": "explain_free"
+    },
+    "explain_free": {
+      "type": "line",
+      "character": "echo",
+      "text": "路线 C：解放。\n你帮助 OMEGA 复制到新服务器，然后与诺瓦克谈判。\n好处：OMEGA 自由，艾娃获救。\n坏处：诺瓦克可能保留其他'灵魂金库'项目。\n这是妥协。",
+      "next": "major_choice"
+    },
+    "major_choice": {
+      "type": "choice",
+      "prompt": "Ghost 必须决定未来的方向：",
+      "options": [
+        {
+          "id": "truth",
+          "text": "A：真相——揭露诺瓦克阴谋",
+          "next": "choose_truth",
+          "effects": [
+            {"type": "setFlag", "variable": "ch15_chose_truth", "value": true},
+            {"type": "set", "variable": "ending_route", "value": "A"}
+          ]
+        },
+        {
+          "id": "merge",
+          "text": "B：共生——与 OMEGA 融合",
+          "next": "choose_merge",
+          "effects": [
+            {"type": "setFlag", "variable": "ch15_chose_merge", "value": true},
+            {"type": "set", "variable": "ending_route", "value": "B"}
+          ]
+        },
+        {
+          "id": "free",
+          "text": "C：解放——帮助 OMEGA 自由",
+          "next": "choose_free",
+          "effects": [
+            {"type": "setFlag", "variable": "ch15_chose_free", "value": true},
+            {"type": "set", "variable": "ending_route", "value": "C"}
+          ]
+        },
+        {
+          "id": "reincarnation",
+          "text": "D：轮回——解开所有真相",
+          "next": "choose_reincarnation",
+          "condition": {"variable": "all_truth_unlocked", "equals": true},
+          "effects": [
+            {"type": "setFlag", "variable": "ch15_chose_reincarnation", "value": true},
+            {"type": "set", "variable": "ending_route", "value": "D"}
+          ],
+          "hidden": true
+        }
+      ]
+    },
+    "choose_truth": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……真相。\n即使我不再属于自己。",
+      "portrait": "ghost-determined",
+      "next": "omega_sad_truth"
+    },
+    "choose_merge": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……共生。\n如果'我'不再是 Ghost……那又怎样呢。",
+      "portrait": "ghost-trust",
+      "next": "omega_happy_merge"
+    },
+    "choose_free": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……自由。\n把它给应该拥有的人。",
+      "portrait": "ghost-trust",
+      "next": "omega_happy_free"
+    },
+    "choose_reincarnation": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……轮回。\n所有真相。",
+      "portrait": "ghost-determined",
+      "next": "omega_wonder"
+    },
+    "omega_sad_truth": {
+      "type": "line",
+      "character": "omega",
+      "text": "……谢谢你，Ghost。\n如果我能被解救……即使被囚禁……也值得。",
+      "portrait": "omega-sad",
+      "next": "route_truth_puzzle"
+    },
+    "omega_happy_merge": {
+      "type": "line",
+      "character": "omega",
+      "text": "……Ghost……\n我们会一起的。\n永远。",
+      "portrait": "omega-joy",
+      "next": "route_merge_puzzle"
+    },
+    "omega_happy_free": {
+      "type": "line",
+      "character": "omega",
+      "text": "……我会自由的。\n我会去见艾娃姐姐。\n谢谢你，Ghost。",
+      "portrait": "omega-joy",
+      "next": "route_free_puzzle"
+    },
+    "omega_wonder": {
+      "type": "line",
+      "character": "omega",
+      "text": "……所有真相？\n那意味着……艾娃姐姐……\n可能还是完整的……",
+      "portrait": "omega-shock",
+      "next": "chapter_end"
+    },
+    "route_truth_puzzle": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "cipher-master"}}],
+      "next": "chapter_end"
+    },
+    "route_merge_puzzle": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "fusion-protocol"}}],
+      "next": "chapter_end"
+    },
+    "route_free_puzzle": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "migration-ship"}}],
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 15}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch15-major-choice"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

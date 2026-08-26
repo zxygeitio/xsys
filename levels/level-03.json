@@ -1,0 +1,33 @@
+{
+  "id": "level-03",
+  "chapter": 3,
+  "name": "外部防火墙",
+  "nameEn": "NovaShield",
+  "description": "突破诺瓦克外部防火墙",
+  "type": "story",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 2,
+  "scene": {
+    "background": "novacorp-tower-cyber",
+    "music": "puzzle"
+  },
+  "puzzles": [
+    {
+      "id": "hex-jigsaw-1",
+      "type": "visual-hex-jigsaw",
+      "title": "诺瓦盾的六道防线",
+      "data": {
+        "pieceCount": 6,
+        "targetPattern": "novacorp-logo"
+      },
+      "hints": [
+        "中心是诺瓦克的核心标志。",
+        "周围六边形边缘图案必须匹配相邻块。",
+        "点击六边形可以旋转 60°。"
+      ],
+      "onSolve": { "setFlag": "ch3_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-03",
+  "onComplete": "level-04"
+}

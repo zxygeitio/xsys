@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">
+  <!-- 背景 -->
+  <rect width="1024" height="768" fill="#0a0a14"/>
+
+  <!-- 棋盘格图案 -->
+  <defs>
+    <pattern id="checker" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#0a0a14"/>
+      <rect width="16" height="16" fill="#1a0a2e"/>
+      <rect x="16" y="16" width="16" height="16" fill="#1a0a2e"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="768" fill="url(#checker)" opacity="0.5"/>
+
+  <!-- 占位色块 -->
+  <rect x="472" y="344" width="80" height="80" fill="#39ff14" opacity="0.6"/>
+
+  <!-- 边框 -->
+  <rect x="2" y="2" width="1020" height="764" fill="none" stroke="#39ff14" stroke-width="2" stroke-dasharray="8,4"/>
+
+  <!-- 标签 -->
+  <text x="512" y="752"
+        font-family="Courier New, monospace"
+        font-size="76.8"
+        fill="#39ff14"
+        text-anchor="middle"
+        font-weight="bold">CRT</text>
+
+  <!-- 尺寸信息 -->
+  <text x="512" y="464"
+        font-family="Courier New, monospace"
+        font-size="51.2"
+        fill="#8a8aa2"
+        text-anchor="middle">1024 × 768 · PLACEHOLDER</text>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "id": "level-20",
+  "chapter": 20,
+  "name": "终局",
+  "nameEn": "Finale",
+  "description": "根据路线显示结局",
+  "type": "ending",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 0,
+  "scene": { "music": "ending" },
+  "puzzles": [],
+  "dialogueScript": "chapter-20",
+  "endings": {
+    "A": { "id": "ending-A-truth", "name": "真相之门" },
+    "B": { "id": "ending-B-merge", "name": "共生" },
+    "C": { "id": "ending-C-free", "name": "解放" },
+    "D": { "id": "ending-D-reincarnation", "name": "轮回", "hidden": true }
+  }
+}

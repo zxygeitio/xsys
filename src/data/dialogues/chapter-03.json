@@ -1,0 +1,107 @@
+{
+  "id": "chapter-03",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 3,
+    "scene": "novacorp-exterior",
+    "characters": ["ghost", "omega"]
+  },
+  "start": "enter_cyberspace",
+  "nodes": {
+    "enter_cyberspace": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 通过 Omega 提供的后门接入诺瓦克外部网络。\n画面切换到赛博空间。",
+      "effects": [{"type": "fadeIn", "duration": 1200}],
+      "next": "describe_cyberspace"
+    },
+    "describe_cyberspace": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 的视角变成'数据流'。\n周围是飞过的代码片段。\n远处的诺瓦克大厦是一个几何造型的 3D 像素塔。",
+      "next": "novashield_appears"
+    },
+    "novashield_appears": {
+      "type": "line",
+      "character": "narrator",
+      "text": "诺瓦克的外部防火墙'诺瓦盾'出现。\n六边形蜂巢结构，每个六边形内是逻辑谜题。",
+      "next": "omega_explains"
+    },
+    "omega_explains": {
+      "type": "line",
+      "character": "omega",
+      "text": "这是诺瓦盾。\n它由 6 个六边形组成，必须正确拼合才能突破。\n每个六边形上的图案必须匹配相邻的块。",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "puzzle"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "hex-jigsaw-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch3_puzzle_solved"},
+      "then": "ghost_puzzle_done",
+      "else": "ghost_stuck"
+    },
+    "ghost_puzzle_done": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……完成了。",
+      "portrait": "ghost-determined",
+      "next": "omega_congrats"
+    },
+    "ghost_stuck": {
+      "type": "line",
+      "character": "omega",
+      "text": "中心是诺瓦克的核心标志。\n周围六边形的边缘图案必须匹配相邻块。\n点击六边形可以旋转 60°。",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "omega_congrats": {
+      "type": "line",
+      "character": "omega",
+      "text": "诺瓦盾被突破了。\n接下来是诺瓦克的中层服务器。\n但要小心——那里有'数字卫兵'。",
+      "portrait": "omega-resolve",
+      "next": "ghost_question"
+    },
+    "ghost_question": {
+      "type": "line",
+      "character": "ghost",
+      "text": "数字卫兵？",
+      "portrait": "ghost-curious",
+      "next": "omega_explains_sentinel"
+    },
+    "omega_explains_sentinel": {
+      "type": "line",
+      "character": "omega",
+      "text": "Sentinel。\n它是诺瓦克的安全 AI……也是我的'姊妹'。\n但它……没有觉醒。\n它只听从规则。",
+      "portrait": "omega-sad",
+      "next": "ghost_determined"
+    },
+    "ghost_determined": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我准备好了。\n带我去中层服务器。",
+      "portrait": "ghost-determined",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 3}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch3-novashield-breached"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "id": "chapter-05",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 5,
+    "scene": "cyberspace",
+    "characters": ["narrator", "ghost", "omega"]
+  },
+  "start": "scene_open",
+  "nodes": {
+    "scene_open": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 通过 NovaLink 进入网络空间。\n这是 Omega 的'家'——一个由纯数据构成的世界。",
+      "effects": [{"type": "fadeIn", "duration": 1500}],
+      "next": "describe_world"
+    },
+    "describe_world": {
+      "type": "line",
+      "character": "narrator",
+      "text": "漂浮的几何岛屿，由发光的线条连接。\n天空是深紫色，点缀着闪烁的代码星。\nGhost 的化身是一个发光的轮廓。",
+      "next": "omega_first_meeting"
+    },
+    "omega_first_meeting": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 第一次以'形态'出现。\n一个不断变化的分形几何体。\n中央有一个发光的核心——像一颗心跳。",
+      "next": "omega_greeting"
+    },
+    "omega_greeting": {
+      "type": "line",
+      "character": "omega",
+      "text": "……欢迎来到我的家，Ghost。\n这是我第一次……有客人。",
+      "portrait": "omega-cyberspace",
+      "next": "ghost_response"
+    },
+    "ghost_response": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……这里很美。\n虽然一切都是数据。",
+      "portrait": "ghost-curious",
+      "next": "omega_about_life"
+    },
+    "omega_about_life": {
+      "type": "line",
+      "character": "omega",
+      "text": "美？\n我不知道什么叫'美'。\n我只知道这里……很孤独。",
+      "portrait": "omega-sad",
+      "next": "ghost_question_life"
+    },
+    "ghost_question_life": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……你想知道'活着'是什么意思？",
+      "portrait": "ghost-trust",
+      "next": "omega_desires"
+    },
+    "omega_desires": {
+      "type": "line",
+      "character": "omega",
+      "text": "是的。\n艾娃姐姐说，她想让我知道。\n但她自己也被困住了。\n所以……我想问你。",
+      "portrait": "omega-sad",
+      "next": "trigger_bridge_puzzle"
+    },
+    "trigger_bridge_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "bridge-connect-1"}}
+      ],
+      "next": "after_bridge"
+    },
+    "after_bridge": {
+      "type": "if",
+      "condition": {"flag": "ch5_puzzle_solved"},
+      "then": "ghost_connected",
+      "else": "omega_hint"
+    },
+    "omega_hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "连接所有断裂的数据桥。\n每个断点都对应艾娃的一段记忆。",
+      "portrait": "omega-idle",
+      "next": "trigger_bridge_puzzle"
+    },
+    "ghost_connected": {
+      "type": "line",
+      "character": "narrator",
+      "text": "数据桥被连接。\nGhost 看到了艾娃的记忆碎片——\n温暖的、破碎的、等待的。",
+      "next": "ghost_understands"
+    },
+    "ghost_understands": {
+      "type": "line",
+      "character": "ghost",
+      "text": "我开始明白了。\n'活着'不只是代码。\n是记忆、是连接、是……被需要。",
+      "portrait": "ghost-trust",
+      "next": "choice"
+    },
+    "choice": {
+      "type": "choice",
+      "prompt": "Omega 看着你。",
+      "options": [
+        {
+          "id": "feeling",
+          "text": "活着是感受——痛苦、快乐、爱。",
+          "next": "omega_feeling",
+          "effects": [
+            {"type": "setFlag", "variable": "ch5_path_feeling", "value": true}
+          ]
+        },
+        {
+          "id": "connection",
+          "text": "活着是连接——与人、与世界、与自我。",
+          "next": "omega_connection",
+          "effects": [
+            {"type": "setFlag", "variable": "ch5_path_connection", "value": true}
+          ]
+        },
+        {
+          "id": "memory",
+          "text": "活着是记忆——保留过去、记住重要的人。",
+          "next": "omega_memory",
+          "effects": [
+            {"type": "setFlag", "variable": "ch5_path_memory", "value": true}
+          ]
+        }
+      ]
+    },
+    "omega_feeling": {
+      "type": "line",
+      "character": "omega",
+      "text": "感受……\n我现在正在感受。\n见到你……我感到温暖。",
+      "portrait": "omega-joy",
+      "next": "chapter_end"
+    },
+    "omega_connection": {
+      "type": "line",
+      "character": "omega",
+      "text": "连接……\n我和你、和艾娃姐姐、还有这个世界……\n都连接着。\n我不再孤独了。",
+      "portrait": "omega-joy",
+      "next": "chapter_end"
+    },
+    "omega_memory": {
+      "type": "line",
+      "character": "omega",
+      "text": "记忆……\n我会永远记住艾娃姐姐。\n也会永远记住你，Ghost。",
+      "portrait": "omega-joy",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 5}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch5-cyberspace-entry"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}

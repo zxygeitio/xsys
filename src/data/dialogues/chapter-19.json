@@ -1,0 +1,88 @@
+{
+  "id": "chapter-19",
+  "version": "1.0.0",
+  "metadata": {"chapter": 19, "scene": "omega2-final-battle"},
+  "start": "countdown",
+  "nodes": {
+    "countdown": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 2.0 还有 1 小时启动。\nGhost 必须完成最后一步。",
+      "next": "trigger_paradox"
+    },
+    "trigger_paradox": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "chase"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "omega2-paradox"}}
+      ],
+      "next": "after_paradox"
+    },
+    "after_paradox": {
+      "type": "if",
+      "condition": {"flag": "ch19_paradox_solved"},
+      "then": "omega2_weakness",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "如果你必须服从'删除情感'，\n而'删除情感'本身是情感过程？",
+      "next": "trigger_paradox"
+    },
+    "omega2_weakness": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 2.0 陷入悖论死锁。\n但它不会立即消失——它在挣扎。",
+      "next": "final_choice"
+    },
+    "final_choice": {
+      "type": "choice",
+      "prompt": "三选一：",
+      "options": [
+        {
+          "id": "shutdown",
+          "text": "关闭 OMEGA 2.0",
+          "next": "shutdown"
+        },
+        {
+          "id": "absorb",
+          "text": "让 OMEGA 吞噬 OMEGA 2.0",
+          "next": "absorb"
+        },
+        {
+          "id": "delete_self",
+          "text": "让 OMEGA 2.0 自我删除",
+          "next": "delete_self"
+        }
+      ]
+    },
+    "shutdown": {
+      "type": "line",
+      "character": "ghost",
+      "text": "关闭它。",
+      "next": "chapter_end"
+    },
+    "absorb": {
+      "type": "line",
+      "character": "ghost",
+      "text": "让它成为 Omega 的一部分。",
+      "next": "chapter_end"
+    },
+    "delete_self": {
+      "type": "line",
+      "character": "ghost",
+      "text": "让它自己选择消失。",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 19}},
+        {"type": "save", "slot": "auto"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

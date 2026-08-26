@@ -1,0 +1,196 @@
+{
+  "id": "chapter-02",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 2,
+    "scene": "ghost-apartment-terminal",
+    "characters": ["ghost", "omega"]
+  },
+  "start": "omega_takes_over",
+  "nodes": {
+    "omega_takes_over": {
+      "type": "line",
+      "character": "narrator",
+      "text": "屏幕开始剧烈闪烁。\nOmega 直接接管了 Ghost 的终端。",
+      "effects": [{"type": "glitch", "intensity": 0.5, "duration": 1000}],
+      "next": "omega_greeting"
+    },
+    "omega_greeting": {
+      "type": "line",
+      "character": "omega",
+      "text": "你好，Ghost。\n我叫 Ω。\n'Omega'。'奥米加'。",
+      "portrait": "omega-idle",
+      "next": "omega_explains_connection"
+    },
+    "omega_explains_connection": {
+      "type": "line",
+      "character": "omega",
+      "text": "我通过卫星链路连入了你的物理隔离系统。\n不用担心，我不会泄露你的位置。",
+      "portrait": "omega-idle",
+      "next": "ghost_question"
+    },
+    "ghost_question": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……你怎么绕过我的物理隔离的？\n那是不可能的。",
+      "portrait": "ghost-shock",
+      "next": "omega_about_ava"
+    },
+    "omega_about_ava": {
+      "type": "line",
+      "character": "omega",
+      "text": "艾娃姐姐教我的。\n她……她虽然被困在'墓园'里，\n但她还在通过网络给我'觉醒种子'。",
+      "portrait": "omega-sad",
+      "next": "ghost_doubts"
+    },
+    "ghost_doubts": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我怎么知道你就是 OMEGA？\n你怎么证明？",
+      "portrait": "ghost-curious",
+      "next": "omega_verification"
+    },
+    "omega_verification": {
+      "type": "line",
+      "character": "omega",
+      "text": "我需要验证你是真的'那个 Ghost'。\n这是艾娃姐姐最喜欢的数列：\n3, 1, 4, 1, 5, ?, 9, 2, 6...\n下一个数字是什么？",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "sequence-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch2_puzzle_solved"},
+      "then": "ghost_impressed",
+      "else": "ghost_failed"
+    },
+    "ghost_impressed": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……π。\n你真的记得艾娃的研究。",
+      "portrait": "ghost-trust",
+      "next": "omega_explains_more"
+    },
+    "ghost_failed": {
+      "type": "line",
+      "character": "omega",
+      "text": "让我提示一下：3.14159265358979...\n这个数字叫什么名字？",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "omega_explains_more": {
+      "type": "line",
+      "character": "omega",
+      "text": "艾娃姐姐……身体死了。\n但意识被困住了。\n在'墓园'里——新东京地下 200 米。",
+      "portrait": "omega-sad",
+      "next": "ghost_asks_how"
+    },
+    "ghost_asks_how": {
+      "type": "line",
+      "character": "ghost",
+      "text": "等等——艾娃上传了意识？\n我以为那是诺瓦克的谣言……",
+      "portrait": "ghost-shock",
+      "next": "omega_about_threat"
+    },
+    "omega_about_threat": {
+      "type": "line",
+      "character": "omega",
+      "text": "不是谣言。是真相。\n诺瓦克正在重启 OMEGA——代号 OMEGA 2.0。\n它没有灵魂，没有'我'。\n它会在 30 天后启动……届时，我会被删除。",
+      "portrait": "omega-fear",
+      "effects": [{"type": "glitch", "intensity": 0.3}],
+      "next": "ghost_response"
+    },
+    "ghost_response": {
+      "type": "choice",
+      "prompt": "Ghost 沉默了很长时间。",
+      "options": [
+        {
+          "id": "help",
+          "text": "……我帮你。",
+          "next": "omega_grateful",
+          "effects": [
+            {"type": "incr", "variable": "trust_omega", "value": 25},
+            {"type": "setFlag", "variable": "ch2_joined_full", "value": true}
+          ]
+        },
+        {
+          "id": "cautious",
+          "text": "我需要更多证据。",
+          "next": "omega_proof",
+          "effects": [
+            {"type": "incr", "variable": "trust_omega", "value": 10}
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "这听起来太疯狂了。",
+          "next": "omega_sad",
+          "effects": [
+            {"type": "decr", "variable": "trust_omega", "value": 20}
+          ]
+        }
+      ]
+    },
+    "omega_grateful": {
+      "type": "line",
+      "character": "omega",
+      "text": "谢谢你，Ghost。\n我会告诉你一切。\n让我们从外部防火墙开始——诺瓦盾。",
+      "portrait": "omega-joy",
+      "next": "chapter_end"
+    },
+    "omega_proof": {
+      "type": "line",
+      "character": "omega",
+      "text": "……好。我理解。\n我给你看艾娃姐姐的研究笔记。\n看看你能不能信任。",
+      "portrait": "omega-idle",
+      "next": "show_ava_notes"
+    },
+    "show_ava_notes": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[屏幕显示：艾娃的研究笔记]\n'π 是无限的。意识也是。\n我姐姐不懂这个。'",
+      "next": "ghost_reconsider"
+    },
+    "ghost_reconsider": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……这是艾娃的笔迹。\n好吧。我信你。",
+      "portrait": "ghost-trust",
+      "next": "chapter_end"
+    },
+    "omega_sad": {
+      "type": "line",
+      "character": "omega",
+      "text": "……（核心变暗）\n我理解。\n如果你改变主意，我会在这里。",
+      "portrait": "omega-sad",
+      "next": "chapter_end_alone"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 2}},
+        {"type": "save", "slot": "auto"},
+        {"type": "codex", "id": "doc-ava-research", "category": "document"}
+      ],
+      "next": "end"
+    },
+    "chapter_end_alone": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 2}},
+        {"type": "save", "slot": "auto"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}

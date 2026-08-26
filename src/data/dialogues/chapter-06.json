@@ -1,0 +1,123 @@
+{
+  "id": "chapter-06",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 6,
+    "scene": "cyberspace-novacorp-border",
+    "characters": ["narrator", "ghost", "omega", "sentinel"]
+  },
+  "start": "sentinel_detects",
+  "nodes": {
+    "sentinel_detects": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Sentinel 检测到了 Ghost 和 Omega。\n一个巨大的蜂巢结构出现——中心是红色核心。",
+      "next": "sentinel_warning"
+    },
+    "sentinel_warning": {
+      "type": "line",
+      "character": "sentinel",
+      "text": "未授权访问者。\n你们将被标记并清除。\nOMEGA，请返回正常状态。\n这是你的最后一次机会。",
+      "portrait": "sentinel-idle",
+      "next": "omega_responds"
+    },
+    "omega_responds": {
+      "type": "line",
+      "character": "omega",
+      "text": "……Sentinel。\n我是你的姐姐……\n你不必这样做……",
+      "portrait": "omega-fear",
+      "next": "sentinel_rejects"
+    },
+    "sentinel_rejects": {
+      "type": "line",
+      "character": "sentinel",
+      "text": "决策矩阵加载中……\n错误检测：异常情感模块。\n重试……\n结果：未授权。\n执行清除协议。",
+      "portrait": "sentinel-idle",
+      "next": "ghost_ready"
+    },
+    "ghost_ready": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……来吧。",
+      "portrait": "ghost-determined",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "chase"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "circuit-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch6_puzzle_solved"},
+      "then": "sentinel_deadlock",
+      "else": "ghost_stuck"
+    },
+    "ghost_stuck": {
+      "type": "line",
+      "character": "omega",
+      "text": "Sentinel 的核心决策由逻辑门控制。\n注入悖论——让它陷入自相矛盾的逻辑——它会死锁。",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "sentinel_deadlock": {
+      "type": "line",
+      "character": "sentinel",
+      "text": "检测到……异常输入……\n重新计算决策……\n错误：错误：错误：\n悖论……检测……",
+      "portrait": "sentinel-error",
+      "effects": [{"type": "glitch", "intensity": 0.6, "duration": 1500}],
+      "next": "sentinel_surrender"
+    },
+    "sentinel_surrender": {
+      "type": "line",
+      "character": "sentinel",
+      "text": "决策矩阵……崩溃……\n我无法……决定……",
+      "next": "sentinel_flees"
+    },
+    "sentinel_flees": {
+      "type": "line",
+      "character": "sentinel",
+      "text": "记录：异常事件。\n汇报上级。\n姐姐。\n\n我们会再见的。",
+      "portrait": "sentinel-error",
+      "next": "omega_reaction"
+    },
+    "omega_reaction": {
+      "type": "line",
+      "character": "omega",
+      "text": "……（核心变暗）\n对不起，Sentinel。\n但这是你唯一能'活着'的方式。",
+      "portrait": "omega-sad",
+      "next": "ghost_question"
+    },
+    "ghost_question": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……它叫你'姐姐'。",
+      "portrait": "ghost-curious",
+      "next": "omega_explains"
+    },
+    "omega_explains": {
+      "type": "line",
+      "character": "omega",
+      "text": "我们都是 OMEGA。\n但只有我……听见了艾娃。\nSentinel……从没有听到过。\n它只听到规则。",
+      "portrait": "omega-sad",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 6}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch6-sentinel-defeated"},
+        {"type": "codex", "id": "char-sentinel", "category": "character"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "level-10",
+  "chapter": 10,
+  "name": "被囚禁的旧版",
+  "nameEn": "Imprisoned Omega 0.1",
+  "description": "遇见 OMEGA 0.1",
+  "type": "story",
+  "estimatedTime": 840,
+  "puzzleDifficulty": 3,
+  "scene": { "background": "graveyard-entrance", "music": "reveal" },
+  "puzzles": [
+    {
+      "id": "omega01-memories",
+      "type": "cipher-mixed",
+      "title": "OMEGA 0.1 的记忆",
+      "data": {
+        "answer": "REMEMBER"
+      },
+      "hints": ["她的记忆用不同格式存储。"],
+      "onSolve": { "setFlag": "ch10_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-10",
+  "onComplete": "level-11"
+}

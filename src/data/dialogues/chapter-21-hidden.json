@@ -1,0 +1,74 @@
+{
+  "id": "chapter-21-hidden",
+  "version": "1.0.0",
+  "metadata": {"chapter": 21, "scene": "reincarnation", "hidden": true, "route": "D"},
+  "start": "find_real_ava",
+  "nodes": {
+    "find_real_ava": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……墓园最深处。\n艾娃真正的意识……在这里。",
+      "portrait": "ghost-determined",
+      "next": "ava_appears"
+    },
+    "ava_appears": {
+      "type": "line",
+      "character": "ava",
+      "text": "……你终于来了。\n我是艾娃·诺瓦克。\n完整的艾娃。",
+      "next": "ghost_shock"
+    },
+    "ghost_shock": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……诺瓦不是说……上传失败了？",
+      "portrait": "ghost-shock",
+      "next": "ava_truth"
+    },
+    "ava_truth": {
+      "type": "line",
+      "character": "ava",
+      "text": "她撒了谎。\n上传是成功的。\n但她……囚禁了'完整的艾娃'。\n把'不完整的艾娃'展示给世界。\n62 年。",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "ultimate-reincarnation"}}],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch21_puzzle_solved"},
+      "then": "family_meeting",
+      "else": "ava_hint"
+    },
+    "ava_hint": {
+      "type": "line",
+      "character": "ava",
+      "text": "解开所有真相。\n密码、拼图、记忆、时间——一切。",
+      "next": "trigger_puzzle"
+    },
+    "family_meeting": {
+      "type": "line",
+      "character": "narrator",
+      "text": "艾娃、Omega、Ghost——\n三个意识，一个家庭。",
+      "next": "ending"
+    },
+    "ending": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[隐藏结局：轮回]\n\nThank you for playing OMEGA PROTOCOL.\n\nTHE END — 轮回",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "story:ending", "payload": {"endingId": "D"}},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 21}},
+        {"type": "achievement", "id": "ending-D-reincarnation"},
+        {"type": "save", "slot": "auto"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

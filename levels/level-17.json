@@ -1,0 +1,38 @@
+{
+  "id": "level-17",
+  "chapter": 17,
+  "name": "共生之路",
+  "nameEn": "Path of Merge",
+  "description": "与 OMEGA 融合",
+  "type": "ending-path",
+  "estimatedTime": 1080,
+  "puzzleDifficulty": 4,
+  "route": "B",
+  "scene": { "background": "novalink-room", "music": "reveal" },
+  "puzzles": [
+    {
+      "id": "fusion-design",
+      "type": "visual-hex-jigsaw",
+      "title": "设计融合节点",
+      "data": {
+        "pieceCount": 12,
+        "target": "stable-consciousness-bridge"
+      },
+      "hints": ["稳定的意识桥梁。"],
+      "onSolve": { "setFlag": "ch17_design_solved" }
+    },
+    {
+      "id": "humanity-keep",
+      "type": "logic-circuit",
+      "title": "确保 Ghost 人性",
+      "data": {
+        "inputs": 8,
+        "expected": true
+      },
+      "hints": ["8 个维度都为 true。"],
+      "onSolve": { "setFlag": "ch17_humanity_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-17",
+  "onComplete": "level-19"
+}

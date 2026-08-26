@@ -1,0 +1,43 @@
+{
+  "id": "level-12",
+  "chapter": 12,
+  "name": "暴露",
+  "nameEn": "Exposed",
+  "description": "限时撤离公寓",
+  "type": "story",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 3,
+  "scene": { "background": "bg-apartment", "music": "chase" },
+  "puzzles": [
+    {
+      "id": "escape-route-1",
+      "type": "visual-spot-difference",
+      "title": "隐藏逃生通道",
+      "data": {
+        "differences": [
+          { "id": "d1", "x": 320, "y": 480, "radius": 30 },
+          { "id": "d2", "x": 880, "y": 200, "radius": 30 },
+          { "id": "d3", "x": 640, "y": 600, "radius": 30 }
+        ]
+      },
+      "timeLimit": 60000,
+      "hints": ["厨房地砖阴影、通风口……"],
+      "onSolve": { "setFlag": "ch12_escape_solved" }
+    },
+    {
+      "id": "escape-password-1",
+      "type": "cipher-caesar",
+      "title": "撤离密码",
+      "data": {
+        "ciphertext": "YHKRKK",
+        "shift": 5,
+        "answer": "STAIRS"
+      },
+      "timeLimit": 30000,
+      "hints": ["快速！"],
+      "onSolve": { "setFlag": "ch12_password_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-12",
+  "onComplete": "level-13"
+}

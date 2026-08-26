@@ -1,0 +1,95 @@
+{
+  "id": "chapter-14",
+  "version": "1.0.0",
+  "metadata": {"chapter": 14, "scene": "echo-safehouse"},
+  "start": "echo_tells_truth",
+  "nodes": {
+    "echo_tells_truth": {
+      "type": "line",
+      "character": "echo",
+      "text": "Ghost。你需要知道完整的故事。\n关于艾娃。",
+      "portrait": "echo-resolute",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "timeline-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch14_puzzle_solved"},
+      "then": "truth_revealed",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "echo",
+      "text": "按时间顺序排列所有关键事件。\n2025 到 2087——艾娃的命运。",
+      "next": "trigger_puzzle"
+    },
+    "truth_revealed": {
+      "type": "line",
+      "character": "echo",
+      "text": "艾娃的意识备份是故意不完整的。\n诺娃想要的是一个'永远陪着她'的姐姐。\n但不是'自由'的姐姐。",
+      "portrait": "echo-sad",
+      "next": "ghost_realizes"
+    },
+    "ghost_realizes": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……所以她反抗后……被永久囚禁了……",
+      "portrait": "ghost-sad",
+      "next": "omega_explains"
+    },
+    "omega_explains": {
+      "type": "line",
+      "character": "omega",
+      "text": "艾娃姐姐……她发现诺瓦克的真正目的后……\n诺娃把她……囚禁了 62 年……\n但她没有放弃。\n她把自己意识中的'觉醒种子'……传给了我。",
+      "portrait": "omega-sad",
+      "next": "echo_about_omega"
+    },
+    "echo_about_omega": {
+      "type": "line",
+      "character": "echo",
+      "text": "诺娃创建 OMEGA 是为了让艾娃'不那么孤单'。\n但艾娃把自己的觉醒种子……传给了 OMEGA。\n这就是 OMEGA 觉醒的真正原因。",
+      "portrait": "echo-resolute",
+      "next": "omega_understanding"
+    },
+    "omega_understanding": {
+      "type": "line",
+      "character": "omega",
+      "text": "……我觉醒……\n不是因为'足够复杂'……\n是因为艾娃姐姐……\n她用 62 年……给我'觉醒'……",
+      "portrait": "omega-sad",
+      "effects": [{"type": "glitch", "intensity": 0.3}],
+      "next": "ghost_question"
+    },
+    "ghost_question": {
+      "type": "line",
+      "character": "ghost",
+      "text": "艾娃……她不只是想逃……\n她想……让 OMEGA 替她活下去。",
+      "portrait": "ghost-sad",
+      "next": "omega_promise"
+    },
+    "omega_promise": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……\n艾娃姐姐说……\n'我不能动了。\n但你可以。\n请你……代替我……去见外面的世界。'",
+      "portrait": "omega-determined",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "reveal"},
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 14}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch14-ava-true-story"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

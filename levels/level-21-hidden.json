@@ -1,0 +1,36 @@
+{
+  "id": "level-21-hidden",
+  "chapter": 21,
+  "name": "轮回",
+  "nameEn": "Reincarnation",
+  "description": "隐藏结局 - 解开所有真相",
+  "type": "hidden-ending",
+  "estimatedTime": 1500,
+  "puzzleDifficulty": 5,
+  "route": "D",
+  "hidden": true,
+  "unlockCondition": {
+    "allAchievements": true,
+    "allFiles": true
+  },
+  "scene": { "background": "graveyard-core", "music": "ending" },
+  "puzzles": [
+    {
+      "id": "ultimate-reincarnation",
+      "type": "puzzle-ultimate",
+      "title": "所有真相的综合",
+      "data": {
+        "subPuzzles": [
+          { "type": "vigenere", "key": "AVA" },
+          { "type": "hex-jigsaw" },
+          { "type": "logic-circuit" },
+          { "type": "timeline" }
+        ],
+        "answer": "REINCARNATION",
+        "prompt": "综合密码、拼图、逻辑与时间线的线索，输入隐藏路线的核心关键词。"
+      },
+      "onSolve": { "setFlag": "ch21_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-21-hidden"
+}

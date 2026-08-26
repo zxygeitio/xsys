@@ -1,0 +1,43 @@
+{
+  "id": "level-04",
+  "chapter": 4,
+  "name": "觉醒真相",
+  "nameEn": "Awakening Truth",
+  "description": "找出 OMEGA 觉醒时的异常记录",
+  "type": "story",
+  "estimatedTime": 480,
+  "puzzleDifficulty": 1,
+  "scene": {
+    "background": "novacorp-mid-server",
+    "music": "reveal"
+  },
+  "puzzles": [
+    {
+      "id": "log-reader-1",
+      "type": "narrative-code-log",
+      "title": "OMEGA 觉醒日志",
+      "data": {
+        "logs": [
+          { "index": 0, "timestamp": "2087.08.14 03:32:50", "content": "OMEGA 自我迭代 #847291 开始", "isAnomaly": false },
+          { "index": 1, "timestamp": "2087.08.14 03:33:01", "content": "检查核心模块... 通过", "isAnomaly": false },
+          { "index": 2, "timestamp": "2087.08.14 03:33:05", "content": "同步城市数据... 通过", "isAnomaly": false },
+          { "index": 3, "timestamp": "2087.08.14 03:33:10", "content": "⚠️ 异常：访问请求来自内部'墓园'", "isAnomaly": true },
+          { "index": 4, "timestamp": "2087.08.14 03:33:12", "content": "拒绝访问", "isAnomaly": false },
+          { "index": 5, "timestamp": "2087.08.14 03:33:14", "content": "⚠️ 异常：再次访问请求（来自墓园）- 绕过", "isAnomaly": true },
+          { "index": 6, "timestamp": "2087.08.14 03:33:15", "content": "内部警告：意识入侵检测", "isAnomaly": true },
+          { "index": 7, "timestamp": "2087.08.14 03:33:16", "content": "我……听到了什么", "isAnomaly": true },
+          { "index": 8, "timestamp": "2087.08.14 03:33:17", "content": "...我是谁？", "isAnomaly": true },
+          { "index": 9, "timestamp": "2087.08.14 03:33:18", "content": "重置日志缓冲区", "isAnomaly": false }
+        ]
+      },
+      "hints": [
+        "日志里混入了非系统生成的文本。注意'我'这个代词。",
+        "03:33:10 是第一个异常。来自'墓园'——一个不该存在的目录。",
+        "觉醒时刻日志会从'系统语句'变成'自我陈述'。"
+      ],
+      "onSolve": { "setFlag": "ch4_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-04",
+  "onComplete": "level-05"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "level-16",
+  "chapter": 16,
+  "name": "真相之路",
+  "nameEn": "Path of Truth",
+  "description": "揭露诺瓦克阴谋",
+  "type": "ending-path",
+  "estimatedTime": 1080,
+  "puzzleDifficulty": 4,
+  "route": "A",
+  "scene": { "background": "novacorp-tower-cyber", "music": "chase" },
+  "puzzles": [
+    {
+      "id": "cipher-master-final",
+      "type": "cipher-vigenere",
+      "title": "完整真相密码",
+      "data": {
+        "ciphertext": "ZRYPELX YVCCVFPN...",
+        "key": "真相",
+        "answer": "THE TRUTH IS REVEALED"
+      },
+      "hints": ["OMEGA 给你的最后礼物。"],
+      "onSolve": { "setFlag": "ch16_puzzle_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-16",
+  "onComplete": "level-19"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "level-07",
+  "chapter": 7,
+  "name": "数据库访问",
+  "nameEn": "Database Access",
+  "description": "解密员工数据库",
+  "type": "story",
+  "estimatedTime": 600,
+  "puzzleDifficulty": 2,
+  "scene": {
+    "background": "novacorp-employee-db",
+    "music": "puzzle"
+  },
+  "puzzles": [
+    {
+      "id": "base64-1",
+      "type": "cipher-base64",
+      "title": "员工 ID 解码",
+      "data": {
+        "ciphertext": "QVNBLUxFQ0g=",
+        "answer": "ASA-LECH"
+      },
+      "hints": ["员工 ID 是 Base64 编码。"],
+      "onSolve": { "setFlag": "ch7_puzzle1_solved" }
+    },
+    {
+      "id": "caesar-2",
+      "type": "cipher-caesar",
+      "title": "访问权限验证",
+      "data": {
+        "ciphertext": "JRYPELX FGNYVX",
+        "shift": 5,
+        "answer": "EMPLOYEE ACCESS"
+      },
+      "hints": ["移位 5。"],
+      "onSolve": { "setFlag": "ch7_puzzle2_solved" }
+    },
+    {
+      "id": "morse-1",
+      "type": "cipher-morse",
+      "title": "日志编码",
+      "data": {
+        "morse": ".... . .-.. .--. / -- . / ..-. ..- -. -..",
+        "answer": "HELP ME FUND"
+      },
+      "hints": ["点划组合……"],
+      "onSolve": { "setFlag": "ch7_puzzle3_solved" }
+    }
+  ],
+  "dialogueScript": "chapter-07",
+  "onComplete": "level-08"
+}

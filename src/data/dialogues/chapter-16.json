@@ -1,0 +1,62 @@
+{
+  "id": "chapter-16",
+  "version": "1.0.0",
+  "metadata": {"chapter": 16, "scene": "truth-route", "route": "A"},
+  "start": "prepare_truth",
+  "nodes": {
+    "prepare_truth": {
+      "type": "line",
+      "character": "ghost",
+      "text": "我准备好了。\n收集所有证据，联系媒体，\n让全世界看到诺瓦克的真相。",
+      "portrait": "ghost-determined",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "cipher-master-final"}}],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch16_puzzle_solved"},
+      "then": "evidence_collected",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "5 段加密按顺序解开。\n每段一个名字。",
+      "next": "trigger_puzzle"
+    },
+    "evidence_collected": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……拿到了。\n诺瓦克所有的阴谋——都在这里。",
+      "portrait": "ghost-determined",
+      "next": "omega_gift"
+    },
+    "omega_gift": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……\n这是我给你的最后一份礼物。\nOMEGA 给 Ghost——完整真相。",
+      "portrait": "omega-trust",
+      "next": "press_conference"
+    },
+    "press_conference": {
+      "type": "line",
+      "character": "narrator",
+      "text": "诺瓦克发布会现场，全球直播。\nGhost 站在台上。",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 16}},
+        {"type": "save", "slot": "auto"},
+        {"type": "set", "variable": "ending_route", "value": "A"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

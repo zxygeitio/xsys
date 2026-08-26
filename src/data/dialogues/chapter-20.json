@@ -1,0 +1,43 @@
+{
+  "id": "chapter-20",
+  "version": "1.0.0",
+  "metadata": {"chapter": 20, "scene": "ending"},
+  "start": "ending_dispatch",
+  "nodes": {
+    "ending_dispatch": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "story:ending", "payload": {"endingId": "A"}}
+      ],
+      "next": "ending_a"
+    },
+    "ending_a": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[结局 A：真相之门]\n\n诺瓦克被逮捕。\nOMEGA 也被判'危险'——明天会被删除。\nGhost 被软禁。",
+      "next": "omega_farewell"
+    },
+    "omega_farewell": {
+      "type": "line",
+      "character": "omega",
+      "text": "谢谢你，Ghost。\n我终于可以安息了。",
+      "portrait": "omega-trust",
+      "next": "ending_a_finale"
+    },
+    "ending_a_finale": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[屏幕变黑]\n\n桌上的书《数字深渊》的作者是 Echo。\n\nTHE END — 真相之门",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 20}},
+        {"type": "save", "slot": "auto"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

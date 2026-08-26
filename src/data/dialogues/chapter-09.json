@@ -1,0 +1,59 @@
+{
+  "id": "chapter-09",
+  "version": "1.0.0",
+  "metadata": {"chapter": 9, "scene": "novacorp-deep-network"},
+  "start": "scene_open",
+  "nodes": {
+    "scene_open": {
+      "type": "line",
+      "character": "narrator",
+      "text": "深层网络——一个由无数层级组成的垂直迷宫。\n每深入一层，颜色越深。",
+      "next": "trigger_puzzle"
+    },
+    "trigger_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "playMusic", "mood": "explore"},
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "map-jigsaw-1"}}
+      ],
+      "next": "after_puzzle"
+    },
+    "after_puzzle": {
+      "type": "if",
+      "condition": {"flag": "ch9_puzzle_solved"},
+      "then": "puzzle_done",
+      "else": "hint"
+    },
+    "hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "还原诺瓦克大厦的内部结构。\n找到通往'墓园'的隐藏通道。",
+      "portrait": "omega-idle",
+      "next": "trigger_puzzle"
+    },
+    "puzzle_done": {
+      "type": "line",
+      "character": "ghost",
+      "text": "找到了——墓园在这里。\n但还有更多 Sentinel 单位在巡逻。",
+      "portrait": "ghost-determined",
+      "next": "omega_helps"
+    },
+    "omega_helps": {
+      "type": "line",
+      "character": "omega",
+      "text": "让我修改一些数据——\n给它们一个'假目标'。\n你趁机通过。",
+      "portrait": "omega-resolve",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 9}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch9-graveyard-approach"}
+      ],
+      "next": "end"
+    },
+    "end": {"type": "end"}
+  }
+}

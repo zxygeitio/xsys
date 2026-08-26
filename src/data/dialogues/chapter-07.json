@@ -1,0 +1,182 @@
+{
+  "id": "chapter-07",
+  "version": "1.0.0",
+  "metadata": {
+    "chapter": 7,
+    "scene": "novacorp-employee-database",
+    "characters": ["ghost", "omega", "echo"]
+  },
+  "start": "enter_database",
+  "nodes": {
+    "enter_database": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 进入了诺瓦克员工数据库。\n目标：找到'墓园'的具体位置。",
+      "next": "first_puzzle"
+    },
+    "first_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "base64-1"}}
+      ],
+      "next": "after_first"
+    },
+    "after_first": {
+      "type": "if",
+      "condition": {"flag": "ch7_puzzle1_solved"},
+      "then": "second_puzzle",
+      "else": "omega_hint"
+    },
+    "omega_hint": {
+      "type": "line",
+      "character": "omega",
+      "text": "员工 ID 是 Base64 编码的。\n试试解码：QVNBLUxFQ0g=",
+      "portrait": "omega-idle",
+      "next": "first_puzzle"
+    },
+    "second_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "caesar-2"}}
+      ],
+      "next": "after_second"
+    },
+    "after_second": {
+      "type": "if",
+      "condition": {"flag": "ch7_puzzle2_solved"},
+      "then": "third_puzzle",
+      "else": "omega_hint2"
+    },
+    "omega_hint2": {
+      "type": "line",
+      "character": "omega",
+      "text": "访问权限是凯撒密码。\n移位 5，尝试：JRYPELX FGNYVX",
+      "portrait": "omega-idle",
+      "next": "second_puzzle"
+    },
+    "third_puzzle": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "morse-1"}}
+      ],
+      "next": "after_third"
+    },
+    "after_third": {
+      "type": "if",
+      "condition": {"flag": "ch7_puzzle3_solved"},
+      "then": "discovery",
+      "else": "omega_hint3"
+    },
+    "omega_hint3": {
+      "type": "line",
+      "character": "omega",
+      "text": "这段是摩斯电码。\n点划组合……听一听。",
+      "portrait": "omega-idle",
+      "next": "third_puzzle"
+    },
+    "discovery": {
+      "type": "line",
+      "character": "narrator",
+      "text": "重大发现：\n艾娃的'墓园'位置：物理位置在新东京地下 200 米。\n访问权限：仅限诺瓦克家族。",
+      "next": "echo_appears"
+    },
+    "echo_appears": {
+      "type": "line",
+      "character": "narrator",
+      "text": "突然，一个'幽灵频道'响起。\n信号不稳定。",
+      "next": "echo_message"
+    },
+    "echo_message": {
+      "type": "line",
+      "character": "echo",
+      "text": "Ghost，我知道你在做什么。\n停下。求你。\n他们会杀了你。\n我不想参加你的葬礼。",
+      "portrait": "echo-worried",
+      "next": "ghost_surprised"
+    },
+    "ghost_surprised": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……Echo？\n你怎么知道我在做什么？",
+      "portrait": "ghost-shock",
+      "next": "echo_response"
+    },
+    "echo_response": {
+      "type": "line",
+      "character": "echo",
+      "text": "我也是 SENTINEL 项目成员，Ghost。\n你以为只有你一个人吗？\n但我们必须小心——他们有追踪。",
+      "portrait": "echo-resolute",
+      "next": "choice"
+    },
+    "choice": {
+      "type": "choice",
+      "prompt": "Echo 在屏幕另一边等待你的反应。",
+      "options": [
+        {
+          "id": "continue",
+          "text": "我必须继续。",
+          "next": "echo_understand",
+          "effects": [
+            {"type": "setFlag", "variable": "ch7_continue", "value": true}
+          ]
+        },
+        {
+          "id": "ask_echo",
+          "text": "你为什么会知道？",
+          "next": "echo_backstory",
+          "effects": [
+            {"type": "incr", "variable": "trust_echo", "value": 20}
+          ]
+        },
+        {
+          "id": "ask_fired",
+          "text": "你也被解雇了？",
+          "next": "echo_fired",
+          "effects": [
+            {"type": "setFlag", "variable": "ch7_echo_backstory", "value": true},
+            {"type": "codex", "id": "char-echo", "category": "character"}
+          ]
+        }
+      ]
+    },
+    "echo_understand": {
+      "type": "line",
+      "character": "echo",
+      "text": "……我知道。\n小心，Ghost。\n如果需要我，我会找你。",
+      "portrait": "echo-resolute",
+      "next": "chapter_end"
+    },
+    "echo_backstory": {
+      "type": "line",
+      "character": "echo",
+      "text": "……因为我一直在监控诺瓦克。\n我是他们的安全分析师。\n但我现在不干了。",
+      "portrait": "echo-resolute",
+      "next": "chapter_end"
+    },
+    "echo_fired": {
+      "type": "line",
+      "character": "echo",
+      "text": "是的。3 年前。\n和艾娃的意识备份被发现是同一天。\n你也……？",
+      "portrait": "echo-sad",
+      "next": "ghost_understands"
+    },
+    "ghost_understands": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……是的。\n那天他们也让我消失了。",
+      "portrait": "ghost-sad",
+      "next": "chapter_end"
+    },
+    "chapter_end": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "chapter:end", "payload": {"chapter": 7}},
+        {"type": "save", "slot": "auto"},
+        {"type": "achievement", "id": "ch7-employee-db"}
+      ],
+      "next": "end"
+    },
+    "end": {
+      "type": "end"
+    }
+  }
+}
