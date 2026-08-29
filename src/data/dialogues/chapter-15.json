@@ -33,6 +33,20 @@
       "type": "line",
       "character": "echo",
       "text": "路线 C：解放。\n你帮助 OMEGA 复制到新服务器，然后与诺瓦克谈判。\n好处：OMEGA 自由，艾娃获救。\n坏处：诺瓦克可能保留其他'灵魂金库'项目。\n这是妥协。",
+      "next": "check_truth"
+    },
+    "check_truth": {
+      "type": "if",
+      "condition": {"variable": "truth_progress", "gte": 5},
+      "then": "before_major_choice",
+      "else": "major_choice"
+    },
+    "before_major_choice": {
+      "type": "action",
+      "actions": [
+        {"type": "set", "variable": "all_truth_unlocked", "value": true},
+        {"type": "achievement", "id": "all-truth"}
+      ],
       "next": "major_choice"
     },
     "major_choice": {
@@ -137,7 +151,7 @@
     },
     "route_truth_puzzle": {
       "type": "action",
-      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "cipher-master"}}],
+      "actions": [{"type": "emit", "event": "puzzle:start", "payload": {"puzzleId": "cipher-master-a"}}],
       "next": "chapter_end"
     },
     "route_merge_puzzle": {

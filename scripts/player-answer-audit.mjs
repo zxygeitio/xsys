@@ -14,7 +14,7 @@ const textAnswers = new Map([
   ['vigenere-2', 'ALIVE OR ARTIFICIAL'],
   ['escape-password-1', 'STAIRS'],
   ['camera-blind-1', 'path-to-exit'],
-  ['cipher-master', 'THE TRUTH IS REVEALED'],
+  ['cipher-master-a', 'THE TRUTH IS REVEALED'],
   ['cipher-master-final', 'THE TRUTH IS REVEALED'],
   ['omega2-paradox', 'PARADOX'],
   ['ultimate-reincarnation', 'REINCARNATION'],

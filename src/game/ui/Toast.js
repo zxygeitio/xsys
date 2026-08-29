@@ -188,11 +188,27 @@ export class Toast extends UIComponent {
   }
 
   /**
+   * 是否有 toast 正在显示或排队等待。
+   * 用于 AchievementNotification 决定全屏 popup 是否降级为右下角卡片，
+   * 避免两个通知频道同时遮挡。
+   * @returns {boolean}
+   */
+  isShowing() {
+    if (this.#queue.length > 0) return true;
+    const container = this.#container;
+    if (!container) return false;
+    return container.children.length > 0;
+  }
+
+  /**
    * 销毁
    */
   destroy() {
     if (this.#cleanupInterval) clearInterval(this.#cleanupInterval);
     this.clear();
+    // 移除挂载容器，避免销毁后在 body 上留下空的 #notification-container
+    this.#container?.remove();
+    this.#container = null;
     super.destroy();
   }
 }

@@ -17,6 +17,8 @@ export class MenuScene extends BaseScene {
   /** @type {HTMLElement|null} */ #overlayHost = null;
   /** @type {Function|null} */ #overlayEscHandler = null;
   /** @type {Function|null} */ #readyUnsubscribe = null;
+  /** @type {HTMLElement|null} */ #creditsOverlay = null;
+  /** @type {Function|null} */ #creditsEscHandler = null;
 
   constructor(game) {
     super(game, 'menu');
@@ -61,9 +63,9 @@ export class MenuScene extends BaseScene {
             <p class="menu-section-label">SYSTEM READOUT</p>
             <dl>
               <div><dt>LINK</dt><dd><span class="menu-status-dot"></span>SECURE</dd></div>
-              <div><dt>PROFILE</dt><dd>OPERATOR / GUEST</dd></div>
-              <div><dt>ARCHIVE</dt><dd>LOCAL // READY</dd></div>
-              <div><dt>PROTOCOL</dt><dd>OMEGA-01</dd></div>
+              <div><dt>PROFILE</dt><dd>OPERATOR / ${this.#profileLabel()}</dd></div>
+              <div><dt>ARCHIVE</dt><dd>${this.#archiveLabel()}</dd></div>
+              <div><dt>PROTOCOL</dt><dd>${this.#protocolLabel()}</dd></div>
             </dl>
             <p class="menu-readout-note">SELECT A COMMAND TO INITIALIZE A SESSION.</p>
           </aside>
@@ -99,6 +101,7 @@ export class MenuScene extends BaseScene {
     }) || null;
 
     const hasSave = this.#hasSave();
+    const chapterSelectAvailable = this.#isChapterSelectAvailable();
 
     const buttons = [
       {
@@ -109,6 +112,18 @@ export class MenuScene extends BaseScene {
         text: '读取存档',
         onClick: () => this.#showLoadDialog(),
       }] : []),
+      ...(chapterSelectAvailable ? [{
+        text: 'CHAPTER SELECT',
+        onClick: () => this.#showChapterSelect(),
+      }] : []),
+      {
+        text: 'CODEX 知识库',
+        onClick: () => this.#emitPlaceholder('menu:open', { view: 'codex' }),
+      },
+      {
+        text: 'ACHIEVEMENTS',
+        onClick: () => this.#emitPlaceholder('menu:open', { view: 'achievements' }),
+      },
       {
         text: '设置',
         onClick: () => this.#showSettings(),
@@ -116,6 +131,10 @@ export class MenuScene extends BaseScene {
       {
         text: '制作人员',
         onClick: () => this.#showCredits(),
+      },
+      {
+        text: 'EXIT',
+        onClick: () => this.#handleExit(),
       },
     ];
 
@@ -155,6 +174,109 @@ export class MenuScene extends BaseScene {
   }
 
   /**
+   * 章节选择是否可用
+   * 条件：通关过第 20 章（chapter_20_cleared = true）或 ?debug 模式
+   * @returns {boolean}
+   * @private
+   */
+  #isChapterSelectAvailable() {
+    if (typeof window !== 'undefined' && window.location?.search?.includes('debug')) {
+      return true;
+    }
+    return Boolean(this.game.variables?.get?.('chapter_20_cleared'));
+  }
+
+  /**
+   * 通关前的玩家档案标签
+   * @returns {string}
+   * @private
+   */
+  #profileLabel() {
+    return this.game.variables?.get?.('chapter_20_cleared') ? 'OPERATOR / CLEARED' : 'OPERATOR / GUEST';
+  }
+
+  /**
+   * 档案可读状态
+   * @returns {string}
+   * @private
+   */
+  #archiveLabel() {
+    if (this.game.variables?.get?.('chapter_20_cleared')) return 'LOCAL // ARCHIVED';
+    return 'LOCAL // READY';
+  }
+
+  /**
+   * 协议当前状态
+   * @returns {string}
+   * @private
+   */
+  #protocolLabel() {
+    const route = this.game.variables?.get?.('final_ending_id');
+    if (route) return `OMEGA-0${route}`;
+    return 'OMEGA-01';
+  }
+
+  /**
+   * 显示章节选择覆盖层（最小可用形态）
+   * 当前直接 toast 提示"章节选择暂未开放"——文档/UI 智能体后续接入完整覆盖层。
+   * @private
+   */
+  #showChapterSelect() {
+    this.game.eventBus?.emit('menu:open', { view: 'chapter-select' });
+    this.game.eventBus?.emit('toast:show', {
+      title: 'CHAPTER SELECT',
+      message: '章节选择界面暂未开放，请稍后。',
+      icon: '◇',
+    });
+  }
+
+  /**
+   * 通用占位处理器：CODEX / ACHIEVEMENTS / 章节选择等按钮先发语义事件，
+   * 完整覆盖层由其他智能体后续实现。本任务只让按钮形态落地，并 toast 提示。
+   * @param {string} eventName
+   * @param {{view: string}} payload
+   * @private
+   */
+  #emitPlaceholder(eventName, payload) {
+    this.game.eventBus?.emit(eventName, payload);
+    const labelMap = {
+      codex: 'CODEX VIEW · COMING IN NEXT SESSION',
+      achievements: 'ACHIEVEMENTS VIEW · COMING IN NEXT SESSION',
+      'chapter-select': 'CHAPTER SELECT · COMING IN NEXT SESSION',
+    };
+    const label = labelMap[payload?.view] || `${payload?.view || 'VIEW'} · COMING IN NEXT SESSION`;
+    this.game.eventBus?.emit('toast:show', {
+      title: payload?.view?.toUpperCase?.() || 'VIEW',
+      message: label,
+      icon: '◇',
+    });
+  }
+
+  /**
+   * 退出按钮：浏览器环境关闭窗口；非浏览器/Tauri/Cordova 等场景直接 reload。
+   * 使用 confirm 防止误触。
+   * @private
+   */
+  #handleExit() {
+    const confirmed = confirm('确定要退出 OMEGA PROTOCOL 吗？');
+    if (!confirmed) return;
+    // 尝试关闭窗口；浏览器安全策略可能拒绝。
+    try {
+      window.close();
+    } catch (err) {
+      logger.warn('window.close() failed:', err);
+    }
+    // 兜底：跳到一个空页面避免玩家停留在半透明菜单
+    setTimeout(() => {
+      try {
+        window.location.href = 'about:blank';
+      } catch (err) {
+        // 忽略
+      }
+    }, 50);
+  }
+
+  /**
    * 开始游戏
    * @private
    */
@@ -169,6 +291,8 @@ export class MenuScene extends BaseScene {
    */
   async #showLoadDialog() {
     const { SaveLoadMenu } = await import('../ui/SaveLoadMenu.js');
+    // await import 期间菜单可能已退场（onExit 已执行），此时不再挂载覆盖层。
+    if (!this.#menuEl) return;
     if (this.#saveLoadMenu) {
       this.#saveLoadMenu.destroy();
     }
@@ -182,6 +306,8 @@ export class MenuScene extends BaseScene {
    */
   async #showSettings() {
     const { SettingsMenu } = await import('../ui/SettingsMenu.js');
+    // 同 #showLoadDialog：import 完成时菜单可能已退场。
+    if (!this.#menuEl) return;
     if (this.#settingsMenu) {
       this.#settingsMenu.destroy();
     }
@@ -203,9 +329,10 @@ export class MenuScene extends BaseScene {
     this.#overlayHost.className = 'overlay-host';
     document.body.appendChild(this.#overlayHost);
 
-    // 等下一帧再 appendChild，确保 CSS 动画能播放
+    // 等下一帧再 appendChild，确保 CSS 动画能播放。
+    // 若这一帧内覆盖层被关闭（#closeOverlay 置空宿主），跳过挂载，避免 TypeError。
     requestAnimationFrame(() => {
-      this.#overlayHost.appendChild(component.element);
+      this.#overlayHost?.appendChild(component.element);
     });
 
     // Esc 关闭
@@ -245,6 +372,8 @@ export class MenuScene extends BaseScene {
    * @private
    */
   #showCredits() {
+    // 防重复打开：先清理上一次的覆盖层与监听
+    this.#closeCredits();
     const overlay = document.createElement('div');
     overlay.className = 'credits-overlay';
     overlay.innerHTML = `
@@ -269,22 +398,34 @@ export class MenuScene extends BaseScene {
       </div>
     `;
     document.body.appendChild(overlay);
+    this.#creditsOverlay = overlay;
 
-    const close = () => {
-      overlay.remove();
-      window.removeEventListener('keydown', escHandler);
-    };
-    overlay.querySelector('.credits-close').addEventListener('click', close);
     const escHandler = (e) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') this.#closeCredits();
     };
+    overlay.querySelector('.credits-close').addEventListener('click', () => this.#closeCredits());
     window.addEventListener('keydown', escHandler);
+    this.#creditsEscHandler = escHandler;
+  }
+
+  /**
+   * 关闭制作人员覆盖层并解除其 window 监听。
+   * @private
+   */
+  #closeCredits() {
+    if (this.#creditsEscHandler) {
+      window.removeEventListener('keydown', this.#creditsEscHandler);
+      this.#creditsEscHandler = null;
+    }
+    this.#creditsOverlay?.remove();
+    this.#creditsOverlay = null;
   }
 
   onExit() {
     this.#readyUnsubscribe?.();
     this.#readyUnsubscribe = null;
     this.#closeOverlay();
+    this.#closeCredits();
     this.#buttons.forEach((btn) => btn.destroy());
     this.#buttons = [];
     this.#menuEl?.remove();

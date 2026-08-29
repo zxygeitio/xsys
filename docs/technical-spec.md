@@ -17,11 +17,11 @@
 | 样式 | CSS3（+ 自定义属性） | 现代浏览器 |
 | 渲染 | Canvas 2D | 兼容性优于 WebGL |
 | 音频 | Web Audio API（程序化生成） | 无需外部音频文件 |
-| 存储 | localStorage（小数据）+ IndexedDB（大数据） | 原生、零依赖 |
+| 存储 | localStorage（存档 / 设置 / 成就 / 图鉴 / 自动存档） | 原生、零依赖；当前不依赖 IndexedDB |
 | 测试 | Jest（单元）+ Playwright（E2E） | 成熟生态 |
 | 构建 | Vite | 快速 HMR、原生 ESM |
 | Lint | ESLint + Prettier | 统一代码风格 |
-| 类型 | JSDoc + TypeScript checker | 不写 TS，但提供类型提示 |
+| 类型 | JSDoc 全覆盖 | IDE 内置 JSDoc 类型提示，无 `tsc` 编译步骤 |
 
 ### 浏览器兼容矩阵
 
@@ -36,10 +36,11 @@
 ### 不使用
 
 - ❌ React/Vue/Angular（避免框架开销）
-- ❌ TypeScript（避免编译步骤）
+- ❌ TypeScript / `tsc` 编译（纯 JSDoc 类型提示；不引入构建步骤）
 - ❌ WebGL（兼容性差，本游戏像素风 Canvas 2D 足够）
+- ❌ IndexedDB（当前实现只用 localStorage；不排除未来迁移）
 - ❌ 任何后端服务（纯前端）
-- ❌ 第三方素材（程序化生成）
+- ❌ 第三方素材（程序化生成 + 自有 `assets/`）
 
 ---
 
@@ -723,9 +724,9 @@ export class Game {
       "id": "caesar-1",
       "type": "cipher-caesar",
       "data": {
-        "ciphertext": "ZLQYH PU AOL JOLCLU... PUJL WVZZPZ HUK ZVTL OHUK",
+        "ciphertext": "NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW",
         "shift": 7,
-        "answer": "GHOST IN THE MIDDLE... THEY WATCH AND WONT STOP",
+        "answer": "GHOST IN THE MIDDLE THEY WATCH AND WONT STOP",
         "hint": "查找所有'A'开头的词，对照字母表",
         "maxAttempts": 5
       },
@@ -959,7 +960,7 @@ export class Game {
     "title": "神秘邮件",
     "description": "破解加密文本，揭示 Omega 的身份",
     "data": {
-      "ciphertext": "ZLQYH PU AOL JOLCLU",
+      "ciphertext": "NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW",
       "shift": 7,
       "answer": "GHOST IN THE MIDDLE",
       "caseSensitive": false,

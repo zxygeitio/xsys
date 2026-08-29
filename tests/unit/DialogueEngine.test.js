@@ -163,4 +163,54 @@ describe('DialogueEngine', () => {
     await engine.continue();
     expect(engine.isEnded()).toBe(true);
   });
+
+  test('hides option marked hidden without condition', () => {
+    const node = {
+      type: 'choice',
+      options: [
+        { id: 'visible', text: 'Visible' },
+        { id: 'secret', text: 'Secret', hidden: true },
+      ],
+    };
+    const visible = engine.getVisibleOptions(node);
+    expect(visible.map((o) => o.id)).toEqual(['visible']);
+  });
+
+  test('shows hidden option when its condition evaluates true', () => {
+    vars.set('all_truth_unlocked', true);
+    const node = {
+      type: 'choice',
+      options: [
+        { id: 'a', text: 'A' },
+        { id: 'b', text: 'B' },
+        {
+          id: 'd',
+          text: 'D',
+          hidden: true,
+          condition: { variable: 'all_truth_unlocked', equals: true },
+        },
+      ],
+    };
+    const visible = engine.getVisibleOptions(node);
+    expect(visible.map((o) => o.id)).toEqual(['a', 'b', 'd']);
+  });
+
+  test('hides hidden option when its condition evaluates false', () => {
+    // 不设 all_truth_unlocked → condition 假 → D 仍隐藏
+    const node = {
+      type: 'choice',
+      options: [
+        { id: 'a', text: 'A' },
+        { id: 'b', text: 'B' },
+        {
+          id: 'd',
+          text: 'D',
+          hidden: true,
+          condition: { variable: 'all_truth_unlocked', equals: true },
+        },
+      ],
+    };
+    const visible = engine.getVisibleOptions(node);
+    expect(visible.map((o) => o.id)).toEqual(['a', 'b']);
+  });
 });

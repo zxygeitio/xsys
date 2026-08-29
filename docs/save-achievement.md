@@ -12,8 +12,10 @@
 1. **自动保存**：每章结束自动保存
 2. **手动存档**：3 个手动槽位
 3. **云存档兼容**：纯 localStorage（可扩展为云）
-4. **向后兼容**：旧版本存档能迁移
+4. **向后兼容**：旧版本存档能迁移（`SaveManager.load` 校验 `meta.version`，不匹配则丢弃）
 5. **防作弊**：本地存档（玩家可读但不强校验）
+
+> 当前实现仅使用 localStorage；不依赖 IndexedDB。`StorageAdapter`（`src/platform/StorageAdapter.js`）封装了所有 KV 操作，后续可平滑替换底层。
 
 ---
 
@@ -564,7 +566,10 @@ interface SaveInfo {
 | `best-ending` | 最佳结局 | 解锁隐藏结局 D | 单独 |
 | `ending-speed` | 速通结局 | 3 小时内通关 | 时间 |
 
-**总计**：22 + 20 + 10 + 8 + 5 = **65 个成就**
+**总计**：22 + 20 + 10 + 8 + 5 = **65 个成就**（规划数）
+
+> **当前实现**：以 `src/game/achievements/AchievementManager.js` 内联定义的 30 条为准（剧情 13 / 谜题 8 / 探索 6 / 隐藏 3）。其中 25 条已接入 `chapter:end` / `puzzle:solved` / `codex:discovered` 事件链，可在单次通关中达到；其余 5 条聚合类（`all-characters` / `all-files` / `puzzle-100-percent` 等）依赖多周目统计，已保留入口但未实际触发。
+> 上面 22 + 20 + 10 + 8 + 5 = 65 是 v1.0 时期规划表；后续不再追加新成就 id，直到 v2.0 DLC。
 
 ---
 
@@ -911,6 +916,9 @@ export class AchievementManager {
 | `lore-protocol` | 协议 | 设定 | 隐藏 D |
 | ... | ... | ... | ... |
 
+> **当前实现**：以 `src/game/codex/CodexManager.js` 内联定义的 26 条为准：角色 8 / 文件 6 / 密码 5 / 世界观 7（含隐藏 `lore-protocol`）。26 条全部已接入剧情节点与谜题解开事件，玩家侧可达。
+> 上面 12 + 25 + 15 + 20 = 72 是 v1.0 时期规划表；后续不再追加新图鉴 id，直到 v2.0 DLC。
+
 ---
 
 ### 图鉴 UI
@@ -1245,8 +1253,11 @@ async function clearAllData() {
     .filter(k => k.startsWith('omega_save_'))
     .forEach(k => localStorage.removeItem(k));
   
-  // 重置 IndexedDB
-  // ...
+  // 重置成就 / 图鉴 / 设置（同一前缀）
+  Object.keys(localStorage)
+    .filter(k => k.startsWith('omega_') && !k.startsWith('omega_save_'))
+    .forEach(k => localStorage.removeItem(k));
+  // 当前不涉及 IndexedDB；如未来迁移到 IndexedDB，需在此处追加清理逻辑。
 }
 ```
 

@@ -1822,3 +1822,292 @@
 .colorblind .puzzle-status-success {
   border-style: double;
 }
+
+/* ============ UI/UX 必修补丁 ============
+ * 18 项 UI 改造的 CSS 补丁：reduced-motion / colorblind / 字号 / 移动端 / 失焦 / 按开始 / 旋转提示。
+ * 集中放置便于审阅与回溯。 */
+
+/* ---- Reduced motion 联动 HUD 时钟与 toast ---- */
+.reduced-motion .hud-time {
+  animation: none !important;
+  transition: none !important;
+  /* tabular-nums 让数字等宽，避免逐秒变化的"闪烁"。 */
+  font-variant-numeric: tabular-nums;
+}
+.reduced-motion .toast .notification-enter {
+  animation: none !important;
+}
+.reduced-motion .achievement-overlay,
+.reduced-motion .achievement-overlay .achievement-popup {
+  /* 减少成就弹窗的入场动画（保留可见性，淡入去抖） */
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---- Achievement 紧凑卡片（Toast 占用时降级显示） ---- */
+.achievement-overlay--compact {
+  position: fixed !important;
+  bottom: 24px;
+  right: 24px;
+  inset: auto !important;
+  background: rgba(26, 10, 46, 0.95);
+  border: 1px solid var(--cyan-neon);
+  border-left: 4px solid var(--cyan-neon);
+  box-shadow: 0 4px 20px rgba(5, 217, 232, 0.3);
+  opacity: 0;
+  transform: translateX(120%);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  max-width: 280px;
+  z-index: 250;
+}
+.achievement-overlay--compact.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.achievement-overlay--compact.exiting {
+  opacity: 0;
+  transform: translateX(120%);
+}
+.achievement-popup--compact {
+  padding: 8px 12px !important;
+  font-size: 12px;
+}
+.achievement-popup--compact .achievement-icon {
+  font-size: 18px !important;
+}
+.achievement-popup--compact .achievement-name {
+  font-size: 13px !important;
+  font-weight: bold;
+}
+.achievement-popup--compact .achievement-desc,
+.achievement-popup--compact .achievement-points {
+  display: none !important;
+}
+
+/* ---- Colorblind 补全：非谜题 UI 元素 ---- */
+:root {
+  /* 色盲模式强调色，HUD / 菜单 / 存档等高亮元素使用 */
+  --cb-accent: #ffd400;
+}
+.colorblind .dialog-choice-button {
+  outline: 2px solid var(--cb-accent);
+  outline-offset: 2px;
+}
+.colorblind .dialog-choice-button:hover {
+  outline-style: double;
+}
+.colorblind .hud-case-telemetry {
+  border-style: double;
+}
+.colorblind .hud-case-telemetry__pulse {
+  /* 用条纹代替单一颜色脉冲 */
+  background: repeating-linear-gradient(
+    45deg,
+    var(--cb-accent) 0 4px,
+    transparent 4px 8px
+  );
+}
+.colorblind .achievement-overlay .achievement-popup {
+  border-style: double;
+  border-color: var(--cb-accent);
+}
+.colorblind .menu-button.active,
+.colorblind .menu-button:focus,
+.colorblind .menu-button:hover {
+  /* 用底线 + 形状而不是颜色变化区分 */
+  outline: 2px dashed var(--cb-accent);
+  outline-offset: 4px;
+}
+.colorblind .save-slot[data-selected="true"],
+.colorblind .save-slot.save-slot-filled.selected {
+  outline: 2px solid var(--cb-accent);
+  outline-offset: 2px;
+}
+.colorblind .save-slot .save-slot-number {
+  text-decoration: underline;
+  text-decoration-color: var(--cb-accent);
+}
+
+/* ---- 字号变量化：HUD 时间 / 章节名 / 对话文本 ---- */
+/* 影响可读性最高的 6 处；其它元素的 px 字号由后续会话扩展。 */
+.hud-time {
+  font-size: calc(var(--ui-font-scale) * 12px);
+}
+.hud-chapter-num {
+  font-size: calc(var(--ui-font-scale) * 13px);
+}
+.hud-chapter-name {
+  font-size: calc(var(--ui-font-scale) * 12px);
+}
+.dialog-text {
+  font-size: calc(var(--ui-font-scale) * 16px);
+}
+.dialog-name {
+  font-size: calc(var(--ui-font-scale) * 16px);
+}
+.notification-title,
+.notification-message {
+  font-size: calc(var(--ui-font-scale) * 13px);
+}
+
+/* ---- HUD save failure indicator ---- */
+.hud-save-indicator--failure {
+  border-color: #ff2a6d;
+  color: #ff2a6d;
+  background: rgba(255, 42, 109, 0.2);
+}
+.hud-save-indicator--failure.visible {
+  animation: hud-save-failure-pulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes hud-save-failure-pulse {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* ---- Pause menu: MUTE 按钮图标 ---- */
+.pause-btn-mute .pause-btn-icon {
+  font-size: 14px;
+}
+
+/* ---- 移动端：存档槽位单列 ---- */
+@media (max-width: 768px) {
+  .save-slots {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .save-slot {
+    min-height: auto !important;
+    padding: 8px !important;
+  }
+  .save-slot-actions .save-slot-btn {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+  .save-load-container {
+    max-width: 100vw !important;
+    padding: 8px !important;
+  }
+  .save-section-title {
+    font-size: 12px !important;
+  }
+  .pause-container {
+    padding: 12px !important;
+  }
+  .pause-btn {
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+  }
+  .pause-menu {
+    gap: 6px !important;
+  }
+}
+
+/* ---- Press start overlay（点击启动） ---- */
+.press-start-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 20, 0.9);
+  z-index: 300;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  animation: fadeIn 0.5s ease-in-out;
+}
+.press-start-overlay.hidden {
+  display: none !important;
+}
+.press-start-inner {
+  text-align: center;
+  border: 2px solid var(--cyan-neon);
+  padding: 32px 48px;
+  background: rgba(26, 10, 46, 0.6);
+  box-shadow: 0 0 30px rgba(5, 217, 232, 0.4);
+}
+.press-start-title {
+  color: var(--cyan-neon);
+  font-size: 28px;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 10px var(--cyan-neon);
+  margin-bottom: 12px;
+}
+.press-start-subtitle {
+  color: var(--gray-silver);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  animation: blink 1.4s infinite;
+}
+
+/* ---- Blurred overlay（失焦） ---- */
+.blurred-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 20, 0.95);
+  z-index: 800;
+  font-family: var(--font-mono);
+}
+.blurred-overlay.hidden {
+  display: none !important;
+}
+.blurred-inner {
+  text-align: center;
+}
+.blurred-title {
+  color: var(--cyan-neon);
+  font-size: 32px;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 12px var(--cyan-neon);
+  margin-bottom: 12px;
+}
+.blurred-subtitle {
+  color: var(--gray-silver);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+}
+
+/* ---- Rotate hint（移动端竖屏） ---- */
+.rotate-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 20, 0.95);
+  z-index: 700;
+  font-family: var(--font-mono);
+}
+.rotate-hint.hidden {
+  display: none !important;
+}
+.rotate-hint-inner {
+  text-align: center;
+  border: 2px solid var(--purple-neon);
+  padding: 24px 36px;
+  background: rgba(26, 10, 46, 0.6);
+}
+.rotate-hint-title {
+  color: var(--purple-neon);
+  font-size: 22px;
+  letter-spacing: 0.25em;
+  text-shadow: 0 0 8px var(--purple-neon);
+  margin-bottom: 8px;
+}
+.rotate-hint-subtitle {
+  color: var(--gray-silver);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+/* @media (orientation: portrait) 触发；
+   GameScene.onEnter 中通过 JS 切换 .hidden，避免依赖 CSS-only 监听。
+   默认 hidden，由 JS 控制可见性。 */
+@media (orientation: portrait) and (max-width: 900px) {
+  /* 仅在小屏竖屏下默认显示；大屏（平板 / 折叠）保持隐藏。 */
+  body.enable-rotate-hint .rotate-hint:not(.hidden) {
+    display: flex !important;
+  }
+}

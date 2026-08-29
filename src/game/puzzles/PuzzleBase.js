@@ -60,18 +60,20 @@ export class PuzzleBase {
 
   /**
    * 提交答案
+   * 注意：只有错误提交才消耗尝试次数；正确提交直接解决，
+   * 避免 HUD 在成功时显示“尝试: 1/5”误导玩家。
    * @param {*} input
    * @returns {boolean}
    */
   submit(input) {
     if (!this.isActive || this.isSolved) return false;
 
-    this.attempts++;
     const correct = this.validate(input);
 
     if (correct) {
       this.solve();
     } else {
+      this.attempts++;
       this.eventBus?.emit('puzzle:wrong', {
         puzzleId: this.id,
         attempts: this.attempts,
@@ -101,8 +103,12 @@ export class PuzzleBase {
 
   /**
    * 失败
+   * 幂等守卫：尝试耗尽时 submit() 已触发过一次失败；
+   * UI 侧延迟回调（1500ms 后）再次调用时不得重复发出 puzzle:failed，
+   * 否则会出现重复的失败 toast。
    */
   fail() {
+    if (!this.isActive) return;
     this.isActive = false;
     this.eventBus?.emit('puzzle:failed', {
       puzzleId: this.id,
@@ -133,6 +139,12 @@ export class PuzzleBase {
       puzzleId: this.id,
       hintIndex: this.currentHintIndex - 1,
       hint,
+    });
+    // 额外广播 hint:used 事件，HUD 监听并更新顶部提示计数。
+    // payload 含 remaining 让 HUD 直接渲染，无需再读 puzzle 状态。
+    this.eventBus?.emit('hint:used', {
+      chapter: this.chapter,
+      remaining: Math.max(0, this.maxHints - this.hintsUsed),
     });
     return hint;
   }

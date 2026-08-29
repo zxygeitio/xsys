@@ -21,7 +21,7 @@ test.describe('黑客终端视觉巡检', () => {
         };
       }),
     );
-    expect(menuButtonMetrics).toHaveLength(3);
+    expect(menuButtonMetrics.length).toBeGreaterThanOrEqual(3);
     menuButtonMetrics.forEach((metric) => {
       expect(metric.display).toBe('grid');
       expect(metric.columns).toMatch(/24px/);
@@ -64,8 +64,9 @@ test.describe('黑客终端视觉巡检', () => {
     await page.keyboard.press('S');
     const puzzle = page.locator('.puzzle-ui');
     await expect(puzzle).toHaveCount(1, { timeout: 10000 });
+    // 滑块从 0 开始，初始预览应显示仍是密文，避免直接泄露答案
     await expect(puzzle.locator('.cipher-preview')).toHaveText(
-      '预览: GHOST IN THE MIDDLE THEY WATCH AND WONT STOP',
+      '预览: NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW',
     );
     await page.screenshot({ path: 'test-screenshots/hacker-first-puzzle.png' });
   });

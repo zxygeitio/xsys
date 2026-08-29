@@ -20,6 +20,8 @@
 5. **截图**：（如适用）
 6. **环境**：浏览器、操作系统、Node 版本
 
+直接提交入口：<https://github.com/zxygeitio/xsys/issues/new?template=bug.md>
+
 ## 💡 提出新功能
 
 在提交 PR 前，请先创建 Issue 讨论。说明：
@@ -60,9 +62,11 @@ npm install
 3. **验证**
    ```bash
    npm run lint
-   npm run test
-   npm run test:coverage  # 覆盖率 ≥ 80%
+   npm run test            # 单元测试
+   npm run test:e2e        # chromium 关键路径
+   npm run build           # 生产构建
    ```
+   > 上述四步等价于 `.github/workflows/ci.yml` 中的 CI 流水线：lint + unit + e2e (chromium) + build。PR 必须全绿才允许合并。
 
 4. **提交**
    ```bash
@@ -152,9 +156,10 @@ export class caesar_cipher {
 
 ## 🧪 测试要求
 
-- 核心模块：覆盖率 ≥ 80%
+- 核心模块：覆盖率 ≥ 80%（由 CI 通过 `npm run test:coverage` 强制）
 - 新功能必须有测试
 - Bug 修复必须有回归测试
+- CI 工作流：`.github/workflows/ci.yml`（lint + unit + e2e(chromium) + build）
 
 ## 📚 文档
 
@@ -166,7 +171,7 @@ export class caesar_cipher {
 ## 🎯 审核流程
 
 1. 至少 1 位维护者审核
-2. CI 必须通过
+2. CI 必须通过：`.github/workflows/ci.yml` 全绿（lint + unit + e2e(chromium) + build）
 3. 没有合并冲突
 4. 至少 1 个 approval
 

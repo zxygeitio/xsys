@@ -74,14 +74,14 @@
       "type": "if",
       "condition": {"flag": "ch5_puzzle_solved"},
       "then": "ghost_connected",
-      "else": "omega_hint"
+      "else": "omega_takeover"
     },
-    "omega_hint": {
+    "omega_takeover": {
       "type": "line",
       "character": "omega",
-      "text": "连接所有断裂的数据桥。\n每个断点都对应艾娃的一段记忆。",
-      "portrait": "omega-idle",
-      "next": "trigger_bridge_puzzle"
+      "text": "……Ghost，这里是网络空间。\n密码学不是你的专长——但我是。\n[OMEGA 接管数据桥]\n我把这些断点拼好了……\n看，那是我和艾娃姐姐的旧数据流。",
+      "portrait": "omega-resolve",
+      "next": "ghost_connected"
     },
     "ghost_connected": {
       "type": "line",

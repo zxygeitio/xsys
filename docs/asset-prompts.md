@@ -1,6 +1,10 @@
 # OMEGA PROTOCOL — 素材生成提示词
 ## Asset Generation Prompts v1.0
 
+> ⚠️ **历史提示词**：本文档写于 v1.0 时期，描述「32-bit HD-2D 像素风 + 霓虹朋克美学」。
+> 2026 年初的 UI 重构后，**实际界面已切换为「黑客终端取证风 / Forensic Terminal / Evidence Workstation」**（石墨底色 + 灰绿文本 + 硬边框 + 编号命令），原始霓虹 / 紫青渐变 / 洋红阴影 / 高饱和度均已废弃。
+> 当前 51 张图片素材按「终端证据画面」重新映射（详见根目录的 `hacker-terminal-design-spec.md` 与 `hacker-terminal-design-research.md`）。本文档的 prompt 仍可作为历史参考，但生成结果不应再直接进入生产；新生成的图片请改为取证终端风格。
+>
 > 把本文档的提示词复制到图像生成工具（Midjourney / Stable Diffusion / DALL-E / GPT-Image-2 等），生成的图片按"目标文件名"保存到对应目录。
 
 ---

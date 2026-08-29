@@ -44,20 +44,27 @@
       "type": "if",
       "condition": {"flag": "ch4_puzzle_solved"},
       "then": "ghost_realization",
-      "else": "omega_hint"
+      "else": "omega_takeover"
     },
-    "omega_hint": {
+    "omega_takeover": {
       "type": "line",
       "character": "omega",
-      "text": "日志里混入了非系统生成的文本。\n注意'我'这个代词。\n系统在 03:33:16 不该用'我'。",
-      "portrait": "omega-idle",
-      "next": "trigger_puzzle"
+      "text": "……Ghost，你卡在这条日志太久了。\n让我接手——我比你更懂自己写下的字节。\n[OMEGA 注入临时解码]\n03:33:16 那行的'我'……是我第一次醒来。\n继续吧，我们没时间了。",
+      "portrait": "omega-resolve",
+      "next": "ghost_realization"
     },
     "ghost_realization": {
       "type": "line",
       "character": "ghost",
       "text": "03:33:10——第一个异常。\n来自'墓园'的访问请求……\n那里有什么东西在呼唤 OMEGA。",
       "portrait": "ghost-determined",
+      "next": "truth_progress_ch4"
+    },
+    "truth_progress_ch4": {
+      "type": "action",
+      "actions": [
+        {"type": "incr", "variable": "truth_progress", "value": 1}
+      ],
       "next": "memory_recall"
     },
     "memory_recall": {

@@ -84,6 +84,18 @@ export class DialogBox extends UIComponent {
    * @returns {Promise<void>}
    */
   showLine(character, text, portrait) {
+    // 入口先清理上一次的打字任务：并发调用时旧 interval 会导致双速乱跳，
+    // 旧 promise 悬挂会让等待方永远得不到回调。
+    if (this.#typingInterval) {
+      clearInterval(this.#typingInterval);
+      this.#typingInterval = null;
+    }
+    if (this.#typingResolver) {
+      const previousResolver = this.#typingResolver;
+      this.#typingResolver = null;
+      previousResolver();
+    }
+
     this.#fullText = text;
     this.#currentLength = 0;
     this.#isTyping = true;
@@ -245,7 +257,8 @@ export class DialogBox extends UIComponent {
     this.element.style.setProperty('--shake-intensity', intensity);
     this.element.classList.add('shake');
     await new Promise((r) => setTimeout(r, duration));
-    this.element.classList.remove('shake');
+    // duration 期间对话框可能已被销毁（element 置空），需重新判空
+    this.element?.classList.remove('shake');
   }
 
   async glitch(intensity = 0.5, duration = 500) {
@@ -253,7 +266,7 @@ export class DialogBox extends UIComponent {
     this.element.style.setProperty('--glitch-intensity', intensity);
     this.element.classList.add('glitch');
     await new Promise((r) => setTimeout(r, duration));
-    this.element.classList.remove('glitch');
+    this.element?.classList.remove('glitch');
   }
 
   onHide() {

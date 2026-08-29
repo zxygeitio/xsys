@@ -46,9 +46,13 @@ export class CodeLogReader extends NarrativePuzzle {
   }
 
   validate() {
+    // UI（CodeLogReaderPuzzleUI）按数组下标标记，验证必须使用同一口径；
+    // 现有关卡数据（level-04 等）的 index 字段与数组下标一致，行为保持兼容。
     const logs = this.data.logs || [];
     const anomalies = new Set(
-      logs.filter((l) => l.isAnomaly).map((l) => l.index ?? logs.indexOf(l)),
+      logs
+        .map((log, idx) => (log.isAnomaly ? idx : -1))
+        .filter((idx) => idx >= 0),
     );
     return anomalies.size === this.#marked.size &&
       [...anomalies].every((idx) => this.#marked.has(idx));
@@ -115,6 +119,15 @@ export class TimelineReconstruct extends NarrativePuzzle {
    */
   placeEvent(eventId, position) {
     this.#placed.set(eventId, position);
+  }
+
+  /**
+   * 撤销放置（UI 把卡取回卡堆或替换槽位中的原卡时调用），
+   * 否则 validate 会把已取回的卡仍当作已放置。
+   * @param {string} eventId
+   */
+  removeEvent(eventId) {
+    this.#placed.delete(eventId);
   }
 
   validate() {

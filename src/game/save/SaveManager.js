@@ -12,6 +12,23 @@ const MAX_AUTOSAVES = 3;
 const MAX_SAVE_SIZE_BYTES = 2 * 1024 * 1024;
 
 /**
+ * 比较两个点分版本号
+ * @param {string} a
+ * @param {string} b
+ * @returns {number} a > b 返回 1，a < b 返回 -1，相等返回 0
+ */
+function compareVersions(a, b) {
+  const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+/**
  * SaveManager - 存档管理器
  * @class
  */
@@ -22,6 +39,8 @@ export class SaveManager {
   /** @type {CodexManager} */ #codex;
   /** @type {EventBus} */ #eventBus;
   /** @type {boolean} */ #autosaveRequestBound = false;
+  /** @type {number} 从存档恢复的累计游玩时长基线（毫秒），随存档持久化 */
+  #playTime = 0;
 
   /**
    * @param {StorageAdapter} storage
@@ -134,6 +153,11 @@ export class SaveManager {
       return data;
     } catch (err) {
       logger.error('加载存档失败', err);
+      this.#eventBus?.emit('save:failed', {
+        reason: err.incompatible ? 'version_mismatch' : 'apply_error',
+        slot,
+        error: err,
+      });
       return null;
     }
   }
@@ -195,10 +219,13 @@ export class SaveManager {
    */
   #collectSaveData() {
     const data = this.#variables.serialize();
+    // 游玩时长：成就系统按墙钟差累计本次会话时长；与上次存档恢复的基线
+    // 取较大者，保证跨会话累计且加载旧档后不会回退
+    const sessionTime = this.#achievements?.getTotalTime?.() || 0;
     return {
       version: SAVE_VERSION,
       timestamp: Date.now(),
-      playTime: this.#achievements.getTotalTime?.() || 0,
+      playTime: Math.max(this.#playTime, sessionTime),
       chapter: this.#variables.get('current_chapter', 1),
       scene: this.#variables.get('current_scene', ''),
       name: '',
@@ -216,12 +243,34 @@ export class SaveManager {
    * @private
    */
   #applySaveData(data) {
+    if (!data || typeof data !== 'object') {
+      throw new GameError('存档数据为空或格式非法', 'SaveManager');
+    }
+
+    // 版本校验：version 缺失视为 legacy 存档，按当前兼容路径处理；
+    // 无法识别的高版本拒绝加载，而不是静默错读
+    const version = typeof data.version === 'string' ? data.version : null;
+    if (version && compareVersions(version, SAVE_VERSION) > 0) {
+      const err = new GameError(
+        `不支持的存档版本：${version}（当前支持 ${SAVE_VERSION}）`,
+        'SaveManager',
+      );
+      err.incompatible = true;
+      throw err;
+    }
+
+    // 同版本 / 旧版本 / legacy 存档：保守迁移，缺失字段补默认值
     this.#variables.deserialize({
       variables: data.variables || {},
       flags: data.flags || [],
     });
     this.#achievements?.applySaveData?.(data.achievements);
     this.#codex?.applySaveData?.(data.codex);
+
+    // 恢复游玩时长基线（旧档无该字段时保持 0，与现行为一致）
+    this.#playTime = typeof data.playTime === 'number' && Number.isFinite(data.playTime) && data.playTime > 0
+      ? data.playTime
+      : 0;
   }
 
   /**

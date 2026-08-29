@@ -20,6 +20,9 @@ export class PuzzleUI extends UIComponent {
   /** @type {number} */ #elapsedSeconds = 0;
   /** @type {number|null} */ #timerInterval = null;
   /** @type {number|null} */ #timeLimitTimer = null;
+  /** @type {number|null} */ #completeTimer = null;
+  /** @type {number|null} */ #failTimer = null;
+  /** @type {boolean} */ #destroyed = false;
   /** @type {Function|null} */ #onComplete;
   /** @type {Function|null} */ #onAbandon;
 
@@ -126,8 +129,9 @@ export class PuzzleUI extends UIComponent {
     const timeLimit = this.puzzle.config.timeLimit;
     if (timeLimit) {
       this.#timeLimitTimer = setTimeout(() => {
+        if (this.#destroyed) return;
         this.#showStatus('TIME LIMIT REACHED', 'error');
-        setTimeout(() => this.#failPuzzle(), 1500);
+        this.#failTimer = setTimeout(() => this.#failPuzzle(), 1500);
       }, timeLimit);
     }
   }
@@ -154,6 +158,11 @@ export class PuzzleUI extends UIComponent {
    * @private
    */
   #startTimer() {
+    // 防重入：onShow 可能触发多次，先清理旧 interval，避免双倍计时。
+    if (this.#timerInterval) {
+      clearInterval(this.#timerInterval);
+      this.#timerInterval = null;
+    }
     this.#timerInterval = setInterval(() => {
       this.#elapsedSeconds++;
       const min = String(Math.floor(this.#elapsedSeconds / 60)).padStart(2, '0');
@@ -172,7 +181,7 @@ export class PuzzleUI extends UIComponent {
   }
 
   /**
-   * 停止计时器
+   * 停止计时器并清理所有挂起的定时器
    * @private
    */
   #stopTimer() {
@@ -183,6 +192,14 @@ export class PuzzleUI extends UIComponent {
     if (this.#timeLimitTimer) {
       clearTimeout(this.#timeLimitTimer);
       this.#timeLimitTimer = null;
+    }
+    if (this.#completeTimer) {
+      clearTimeout(this.#completeTimer);
+      this.#completeTimer = null;
+    }
+    if (this.#failTimer) {
+      clearTimeout(this.#failTimer);
+      this.#failTimer = null;
     }
   }
 
@@ -247,17 +264,18 @@ export class PuzzleUI extends UIComponent {
    * @protected
    */
   handleResult(correct) {
+    if (this.#destroyed) return;
     this.#updateAttempts();
     if (correct) {
       this.#showStatus('✓ 正确！', 'success');
-      setTimeout(() => this.#completePuzzle(), 800);
+      this.#completeTimer = setTimeout(() => this.#completePuzzle(), 800);
     } else {
       const remaining = this.puzzle.getMaxAttempts() - this.puzzle.attempts;
       if (remaining > 0) {
         this.#showStatus(`✗ 错误。还剩 ${remaining} 次尝试。`, 'error');
       } else {
         this.#showStatus('✗ 用尽所有尝试次数。', 'error');
-        setTimeout(() => this.#failPuzzle(), 1500);
+        this.#failTimer = setTimeout(() => this.#failPuzzle(), 1500);
       }
     }
   }
@@ -267,6 +285,7 @@ export class PuzzleUI extends UIComponent {
    * @private
    */
   #completePuzzle() {
+    if (this.#destroyed) return;
     this.#stopTimer();
     if (this.#onComplete) this.#onComplete();
   }
@@ -276,6 +295,7 @@ export class PuzzleUI extends UIComponent {
    * @private
    */
   #failPuzzle() {
+    if (this.#destroyed) return;
     this.#stopTimer();
     this.puzzle.fail();
     if (this.#onAbandon) this.#onAbandon();
@@ -310,12 +330,16 @@ export class PuzzleUI extends UIComponent {
   }
 
   onShow() {
+    if (this.#destroyed) return;
     if (this.puzzle.isActive) {
       this.#startTimer();
     }
   }
 
   destroy() {
+    // 置位后，所有挂起的定时器回调都会在入口处直接返回，
+    // 不会在销毁后再触发 #completePuzzle/#failPuzzle。
+    this.#destroyed = true;
     this.#stopTimer();
     super.destroy();
   }

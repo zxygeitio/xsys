@@ -31,8 +31,9 @@ test.describe('首个谜题输入隔离', () => {
     const puzzle = page.locator('.puzzle-ui');
     await expect(puzzle).toHaveCount(1, { timeout: 10000 });
     await expect(puzzle).toContainText('神秘邮件');
+    // 滑块从 0 开始，初始预览应显示仍是密文，避免直接泄露答案
     await expect(puzzle.locator('.cipher-preview')).toHaveText(
-      '预览: GHOST IN THE MIDDLE THEY WATCH AND WONT STOP',
+      '预览: NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW',
     );
     await page.waitForTimeout(250);
     await expect(puzzle).toHaveCount(1);

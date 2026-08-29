@@ -98,6 +98,8 @@ export class ForensicInputPuzzleUI extends PuzzleUI {
     this.#input.spellcheck = false;
     this.#input.placeholder = 'TYPE VERIFIED KEYWORD';
     this.#input.addEventListener('keydown', (event) => {
+      // 输入法组合期间（isComposing / keyCode 229）不触发提交
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === 'Enter') this.onSubmit();
     });
     container.appendChild(this.#input);

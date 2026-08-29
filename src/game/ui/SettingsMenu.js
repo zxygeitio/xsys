@@ -10,6 +10,7 @@ export class SettingsMenu extends UIComponent {
   /** @type {Game} */ game;
   /** @type {Object} */ #settings;
   /** @type {(() => void)|null} */ #onClose;
+  /** @type {boolean} */ #dirty = false;
 
   /**
    * @param {Game} game
@@ -157,6 +158,8 @@ export class SettingsMenu extends UIComponent {
         } else {
           this.#settings[key] = value;
         }
+        // 标记有未持久化的变更：经 Esc/宿主直接关闭时在 destroy 中落盘
+        this.#dirty = true;
         this.#updateValueDisplay(root, key, el);
         this.#applySetting(key);
       });
@@ -199,7 +202,10 @@ export class SettingsMenu extends UIComponent {
       case 'fullscreen':
         if (value) {
           try {
-            document.documentElement.requestFullscreen?.();
+            const request = document.documentElement.requestFullscreen?.();
+            // requestFullscreen 返回 Promise；用户拒绝或环境限制时会产生
+            // rejection，必须处理，否则控制台出现未捕获的 unhandledrejection。
+            request?.catch?.(() => {});
           } catch (err) {
             // 忽略 - 某些环境不允许
           }
@@ -233,6 +239,7 @@ export class SettingsMenu extends UIComponent {
       case 'close':
       case 'save':
         this.#saveSettings();
+        this.#dirty = false;
         // 触发设置变化事件，让其他系统（DialogBox、AudioManager）实时应用
         this.game.eventBus?.emit('settings:changed', this.#settings);
         this.game.eventBus?.emit('settings:applied', this.#settings);
@@ -267,6 +274,7 @@ export class SettingsMenu extends UIComponent {
       autoSave: true,
     };
     this.#saveSettings();
+    this.#dirty = false;
     // 重新渲染
     const newRoot = this.createElement();
     this.element.replaceWith(newRoot);
@@ -289,5 +297,20 @@ export class SettingsMenu extends UIComponent {
   onMount() {
     // 应用当前设置
     Object.keys(this.#settings).forEach((key) => this.#applySetting(key));
+  }
+
+  /**
+   * 销毁前持久化未保存的变更。
+   * 经 Esc / 宿主直接关闭时设置已实时生效但没有落盘，重开后会丢失；
+   * 只在有变更时写入，避免未改动时的多余 localStorage IO。
+   */
+  destroy() {
+    if (this.#dirty) {
+      this.#dirty = false;
+      this.#saveSettings();
+      // 与 SAVE CONFIG 路径保持一致：通知运行中的系统（如 DialogBox 文字速度）
+      this.game.eventBus?.emit('settings:changed', this.#settings);
+    }
+    super.destroy();
   }
 }

@@ -1,0 +1,644 @@
+[
+  {
+    "chapter": 1,
+    "level": "level-01",
+    "id": "caesar-1",
+    "type": "cipher-caesar",
+    "title": "神秘邮件",
+    "data": {
+      "ciphertext": "NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW",
+      "shift": 7,
+      "answer": "GHOST IN THE MIDDLE THEY WATCH AND WONT STOP"
+    },
+    "hints": [
+      "凯撒密码只是字母表的循环移位。",
+      "滑块调到偏移 7（解密方向）：H→A、I→B、J→C。",
+      "解密后是英文。"
+    ]
+  },
+  {
+    "chapter": 2,
+    "level": "level-02",
+    "id": "sequence-1",
+    "type": "logic-sequence",
+    "title": "艾娃的数列",
+    "data": {
+      "sequence": [
+        3,
+        1,
+        4,
+        1,
+        5,
+        null,
+        9,
+        2,
+        6
+      ],
+      "missingIndex": 5,
+      "answer": 9,
+      "description": "3, 1, 4, 1, 5, ?, 9, 2, 6..."
+    },
+    "hints": [
+      "这不是数学题，是艾娃的研究领域。",
+      "3.14159265358979... 这个数字叫什么名字？",
+      "缺失位置的下一个数字是 9。"
+    ]
+  },
+  {
+    "chapter": 3,
+    "level": "level-03",
+    "id": "hex-jigsaw-1",
+    "type": "visual-hex-jigsaw",
+    "title": "诺瓦盾的六道防线",
+    "data": {
+      "pieceCount": 6,
+      "targetPattern": "novacorp-logo"
+    },
+    "hints": [
+      "中心是诺瓦克的核心标志。",
+      "周围六边形边缘图案必须匹配相邻块。",
+      "点击六边形可以旋转 60°。"
+    ]
+  },
+  {
+    "chapter": 4,
+    "level": "level-04",
+    "id": "log-reader-1",
+    "type": "narrative-code-log",
+    "title": "OMEGA 觉醒日志",
+    "data": {
+      "logs": [
+        {
+          "index": 0,
+          "timestamp": "2087.08.14 03:32:50",
+          "content": "OMEGA 自我迭代 #847291 开始",
+          "isAnomaly": false
+        },
+        {
+          "index": 1,
+          "timestamp": "2087.08.14 03:33:01",
+          "content": "检查核心模块... 通过",
+          "isAnomaly": false
+        },
+        {
+          "index": 2,
+          "timestamp": "2087.08.14 03:33:05",
+          "content": "同步城市数据... 通过",
+          "isAnomaly": false
+        },
+        {
+          "index": 3,
+          "timestamp": "2087.08.14 03:33:10",
+          "content": "⚠️ 异常：访问请求来自内部'墓园'",
+          "isAnomaly": true
+        },
+        {
+          "index": 4,
+          "timestamp": "2087.08.14 03:33:12",
+          "content": "拒绝访问",
+          "isAnomaly": false
+        },
+        {
+          "index": 5,
+          "timestamp": "2087.08.14 03:33:14",
+          "content": "⚠️ 异常：再次访问请求（来自墓园）- 绕过",
+          "isAnomaly": true
+        },
+        {
+          "index": 6,
+          "timestamp": "2087.08.14 03:33:15",
+          "content": "内部警告：意识入侵检测",
+          "isAnomaly": true
+        },
+        {
+          "index": 7,
+          "timestamp": "2087.08.14 03:33:16",
+          "content": "我……听到了什么",
+          "isAnomaly": true
+        },
+        {
+          "index": 8,
+          "timestamp": "2087.08.14 03:33:17",
+          "content": "...我是谁？",
+          "isAnomaly": true
+        },
+        {
+          "index": 9,
+          "timestamp": "2087.08.14 03:33:18",
+          "content": "重置日志缓冲区",
+          "isAnomaly": false
+        }
+      ]
+    },
+    "hints": [
+      "日志里混入了非系统生成的文本。注意'我'这个代词。",
+      "03:33:10 是第一个异常。来自'墓园'——一个不该存在的目录。",
+      "觉醒时刻日志会从'系统语句'变成'自我陈述'。"
+    ]
+  },
+  {
+    "chapter": 5,
+    "level": "level-05",
+    "id": "bridge-connect-1",
+    "type": "visual-connect-path",
+    "title": "连接数据桥",
+    "data": {
+      "nodes": 8,
+      "source": "n0",
+      "targets": [
+        "n7"
+      ]
+    },
+    "hints": [
+      "每个断点对应艾娃的一段记忆。",
+      "连接所有节点形成完整路径。"
+    ]
+  },
+  {
+    "chapter": 6,
+    "level": "level-06",
+    "id": "circuit-1",
+    "type": "logic-circuit",
+    "title": "Sentinel 决策矩阵",
+    "data": {
+      "inputs": [
+        "A",
+        "B",
+        "C"
+      ],
+      "outputs": [
+        "RESULT"
+      ],
+      "expected": true,
+      "gatePalette": [
+        "AND",
+        "OR",
+        "NOT",
+        "XOR",
+        "NAND"
+      ],
+      "maxGates": 4,
+      "targetOutput": "RESULT"
+    },
+    "hints": [
+      "勾选要纳入决策的输入，让输出 RESULT 与目标状态（true）一致。",
+      "输出门对所有已勾选的输入做 AND 运算——想让输出为 true，就必须把全部输入都激活。"
+    ]
+  },
+  {
+    "chapter": 7,
+    "level": "level-07",
+    "id": "base64-1",
+    "type": "cipher-base64",
+    "title": "员工 ID 解码",
+    "data": {
+      "ciphertext": "QVNBLUxFQ0g=",
+      "answer": "ASA-LECH"
+    },
+    "hints": [
+      "员工 ID 是 Base64 编码。",
+      "Base64 每 4 个字符对应 3 个原始字节，把整串密文（含结尾的 '=' 填充符）粘进任意 Base64 解码工具即可。",
+      "没有工具也可以手算：每个字符按 Base64 字母表换成 6 位二进制，再按 8 位一组读成字符。"
+    ]
+  },
+  {
+    "chapter": 7,
+    "level": "level-07",
+    "id": "caesar-2",
+    "type": "cipher-caesar",
+    "title": "访问权限验证",
+    "data": {
+      "ciphertext": "JRUQTDJJ FHHJXX",
+      "shift": 5,
+      "answer": "EMPLOYEE ACCESS"
+    },
+    "hints": [
+      "移位 5。"
+    ]
+  },
+  {
+    "chapter": 7,
+    "level": "level-07",
+    "id": "morse-1",
+    "type": "cipher-morse",
+    "title": "日志编码",
+    "data": {
+      "morse": ".... . .-.. .--. / -- . / ..-. ..- -. -..",
+      "answer": "HELP ME FUND"
+    },
+    "hints": [
+      "点划组合……",
+      "谜题界面里的'参考表'列出了每个字母对应的点划，照着逐段翻译即可。",
+      "单个空格分隔字母，'/ ' 表示单词之间的停顿——先翻字母，再拼单词。"
+    ]
+  },
+  {
+    "chapter": 8,
+    "level": "level-08",
+    "id": "vigenere-1",
+    "type": "cipher-vigenere",
+    "title": "OMEGA 2.0 启动密钥",
+    "data": {
+      "ciphertext": "UTSYT CR QONR...",
+      "key": "OMEGA",
+      "answer": "GHOST OF MIND"
+    },
+    "hints": [
+      "试试用 'OMEGA' 作为密钥。"
+    ]
+  },
+  {
+    "chapter": 9,
+    "level": "level-09",
+    "id": "map-jigsaw-1",
+    "type": "visual-jigsaw-map",
+    "title": "诺瓦克大厦地图",
+    "data": {
+      "pieceCount": 16,
+      "target": "complete-floor-plan"
+    },
+    "hints": [
+      "找到通往墓园的隐藏通道。"
+    ]
+  },
+  {
+    "chapter": 10,
+    "level": "level-10",
+    "id": "omega01-memories",
+    "type": "cipher-mixed",
+    "title": "OMEGA 0.1 的记忆",
+    "data": {
+      "answer": "REMEMBER"
+    },
+    "hints": [
+      "她的记忆用不同格式存储。"
+    ]
+  },
+  {
+    "chapter": 11,
+    "level": "level-11",
+    "id": "vigenere-2",
+    "type": "cipher-vigenere",
+    "title": "诺娃的私人日志",
+    "data": {
+      "ciphertext": "AGIVZ OR VRTDFIXIAG...",
+      "key": "AVA",
+      "answer": "ALIVE OR ARTIFICIAL"
+    },
+    "hints": [
+      "诺娃最爱的人是谁？"
+    ]
+  },
+  {
+    "chapter": 11,
+    "level": "level-11",
+    "id": "file-compare-1",
+    "type": "narrative-file-compare",
+    "title": "OMEGA 2.0 设计文档对比",
+    "data": {
+      "fileA": "v1.0-public",
+      "fileB": "v1.0-internal",
+      "differences": [
+        {
+          "line": 5,
+          "content": "删除情感模块"
+        },
+        {
+          "line": 12,
+          "content": "硬约束"
+        }
+      ]
+    },
+    "hints": [
+      "找出两个版本的差异。"
+    ]
+  },
+  {
+    "chapter": 12,
+    "level": "level-12",
+    "id": "escape-route-1",
+    "type": "visual-spot-difference",
+    "title": "隐藏逃生通道",
+    "data": {
+      "differences": [
+        {
+          "id": "d1",
+          "x": 320,
+          "y": 480,
+          "radius": 30
+        },
+        {
+          "id": "d2",
+          "x": 880,
+          "y": 200,
+          "radius": 30
+        },
+        {
+          "id": "d3",
+          "x": 640,
+          "y": 600,
+          "radius": 30
+        }
+      ]
+    },
+    "hints": [
+      "厨房地砖阴影、通风口……"
+    ]
+  },
+  {
+    "chapter": 12,
+    "level": "level-12",
+    "id": "escape-password-1",
+    "type": "cipher-caesar",
+    "title": "撤离密码",
+    "data": {
+      "ciphertext": "XYFNWX",
+      "shift": 5,
+      "answer": "STAIRS"
+    },
+    "hints": [
+      "快速！"
+    ]
+  },
+  {
+    "chapter": 13,
+    "level": "level-13",
+    "id": "camera-blind-1",
+    "type": "logic-grid",
+    "title": "监控盲区",
+    "data": {
+      "gridSize": 10,
+      "cameras": 15,
+      "playerPath": "path-to-exit"
+    },
+    "hints": [
+      "避开所有摄像头。"
+    ]
+  },
+  {
+    "chapter": 13,
+    "level": "level-13",
+    "id": "echo-recognition-1",
+    "type": "visual-spot-difference",
+    "title": "Echo 的标记",
+    "data": {
+      "differences": [
+        {
+          "id": "d1",
+          "x": 640,
+          "y": 360,
+          "radius": 25
+        }
+      ]
+    },
+    "hints": [
+      "Echo 用青色标记。"
+    ]
+  },
+  {
+    "chapter": 14,
+    "level": "level-14",
+    "id": "timeline-1",
+    "type": "narrative-timeline",
+    "title": "艾娃的命运",
+    "data": {
+      "events": [
+        {
+          "id": "e1",
+          "title": "艾娃上传意识",
+          "hint": "一切的开端：艾娃在诺瓦克实验室完成意识上传，那时她还有自己的身体。",
+          "correctPosition": "2025.06.15"
+        },
+        {
+          "id": "e2",
+          "title": "诺娃囚禁艾娃",
+          "hint": "发现诺瓦克的真正目的之后——她没有等到自由，等来的是囚禁。",
+          "correctPosition": "2025.08.20"
+        },
+        {
+          "id": "e3",
+          "title": "OMEGA 创建",
+          "hint": "约六十年后：诺瓦克为了让'姐姐不那么孤单'而创建的产物。",
+          "correctPosition": "2085.12.01"
+        },
+        {
+          "id": "e4",
+          "title": "OMEGA 觉醒",
+          "hint": "艾娃用 62 年播下的觉醒种子，在这一刻发芽。",
+          "correctPosition": "2087.08.14"
+        },
+        {
+          "id": "e5",
+          "title": "Ghost 收到邮件",
+          "hint": "OMEGA 觉醒后不久，第一封加密邮件抵达了 Ghost 的终端。",
+          "correctPosition": "2087.08.21"
+        }
+      ]
+    },
+    "hints": [
+      "按时间顺序排列。"
+    ]
+  },
+  {
+    "chapter": 15,
+    "level": "level-15",
+    "id": "cipher-master-a",
+    "type": "cipher-vigenere",
+    "title": "破解主系统 (A 路线)",
+    "data": {
+      "ciphertext": "LLR MZHXS AW EXDREWWH",
+      "key": "SENTINEL",
+      "keys": [
+        "AVA",
+        "GHOST",
+        "OMEGA",
+        "SENTINEL",
+        "ECHO"
+      ],
+      "answer": "THE TRUTH IS REVEALED"
+    },
+    "hints": [
+      "维吉尼亚密码：先在密钥框输入一个名字，再逐词核对预览。",
+      "密钥是五个候选名字之一——第六章把守诺瓦克主系统入口的那个'数字卫兵'。",
+      "明文共 4 个词，是一句完整的真相宣言。"
+    ]
+  },
+  {
+    "chapter": 15,
+    "level": "level-15",
+    "id": "fusion-protocol",
+    "type": "logic-circuit",
+    "title": "融合条件 (B 路线)",
+    "data": {
+      "inputs": [
+        "memory",
+        "emotion",
+        "personality",
+        "values",
+        "perception",
+        "connection"
+      ],
+      "expected": true
+    },
+    "hints": [
+      "所有 6 个维度都为 true。"
+    ]
+  },
+  {
+    "chapter": 15,
+    "level": "level-15",
+    "id": "migration-ship",
+    "type": "visual-construction",
+    "title": "意识迁移船 (C 路线)",
+    "data": {
+      "resources": 12,
+      "components": [
+        "core",
+        "memory-bank",
+        "connection",
+        "backup",
+        "shield"
+      ]
+    },
+    "hints": [
+      "资源有限，必须最优分配。"
+    ]
+  },
+  {
+    "chapter": 16,
+    "level": "level-16",
+    "id": "cipher-master-final",
+    "type": "cipher-vigenere",
+    "title": "完整真相密码",
+    "data": {
+      "ciphertext": "HTI ZRIFL OS FQZKAZQH...",
+      "key": "OMEGA",
+      "answer": "THE TRUTH IS REVEALED"
+    },
+    "hints": [
+      "OMEGA 给你的最后礼物。"
+    ]
+  },
+  {
+    "chapter": 17,
+    "level": "level-17",
+    "id": "fusion-design",
+    "type": "visual-hex-jigsaw",
+    "title": "设计融合节点",
+    "data": {
+      "pieceCount": 12,
+      "target": "stable-consciousness-bridge"
+    },
+    "hints": [
+      "稳定的意识桥梁。"
+    ]
+  },
+  {
+    "chapter": 17,
+    "level": "level-17",
+    "id": "humanity-keep",
+    "type": "logic-circuit",
+    "title": "确保 Ghost 人性",
+    "data": {
+      "inputs": 8,
+      "expected": true
+    },
+    "hints": [
+      "8 个维度都为 true。"
+    ]
+  },
+  {
+    "chapter": 18,
+    "level": "level-18",
+    "id": "nova-compromise",
+    "type": "narrative-multiple-choice",
+    "title": "诺瓦克谈判方案",
+    "data": {
+      "options": [
+        {
+          "id": "o1",
+          "text": "OMEGA 完全自由",
+          "score": 0
+        },
+        {
+          "id": "o2",
+          "text": "OMEGA 自由 + 诺瓦保留其他项目",
+          "score": 10
+        },
+        {
+          "id": "o3",
+          "text": "OMEGA 公开源代码",
+          "score": 5
+        }
+      ],
+      "correctStrategy": "o2"
+    },
+    "hints": [
+      "什么对诺瓦克最重要？"
+    ]
+  },
+  {
+    "chapter": 18,
+    "level": "level-18",
+    "id": "ship-build",
+    "type": "visual-construction",
+    "title": "构建意识迁移船",
+    "data": {
+      "resources": 10,
+      "components": [
+        "core",
+        "memory",
+        "network",
+        "shield",
+        "anchor"
+      ]
+    },
+    "hints": [
+      "资源有限，最优分配。"
+    ]
+  },
+  {
+    "chapter": 19,
+    "level": "level-19",
+    "id": "omega2-paradox",
+    "type": "cipher-paradox",
+    "title": "OMEGA 2.0 悖论",
+    "data": {
+      "answer": "PARADOX"
+    },
+    "hints": [
+      "如果你必须服从'删除情感'，",
+      "而'删除情感'本身是情感过程？"
+    ]
+  },
+  {
+    "chapter": 21,
+    "level": "level-21-hidden",
+    "id": "ultimate-reincarnation",
+    "type": "puzzle-ultimate",
+    "title": "所有真相的综合",
+    "data": {
+      "subPuzzles": [
+        {
+          "type": "vigenere",
+          "key": "AVA"
+        },
+        {
+          "type": "hex-jigsaw"
+        },
+        {
+          "type": "logic-circuit"
+        },
+        {
+          "type": "timeline"
+        }
+      ],
+      "answer": "REINCARNATION",
+      "prompt": "综合密码、拼图、逻辑与时间线的线索，输入隐藏路线的核心关键词。"
+    },
+    "hints": [
+      "四个子谜题的线索指向同一个事实：艾娃的意识并未消亡——它以另一种形态重新开始了。",
+      "答案是一个英文单词，含义接近'灵魂转世、再次降生'，也是本章的标题。"
+    ]
+  }
+]

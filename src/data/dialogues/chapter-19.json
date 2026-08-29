@@ -1,6 +1,6 @@
 {
   "id": "chapter-19",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "metadata": {"chapter": 19, "scene": "omega2-final-battle"},
   "start": "countdown",
   "nodes": {
@@ -43,36 +43,116 @@
         {
           "id": "shutdown",
           "text": "关闭 OMEGA 2.0",
-          "next": "shutdown"
+          "next": "shutdown",
+          "effects": [
+            {"type": "set", "variable": "omega_decision", "value": "shutdown"},
+            {"type": "set", "variable": "trust_omega", "value": "trusted"},
+            {"type": "set", "variable": "ending_route", "value": "A"},
+            {"type": "setFlag", "variable": "ch19_chose_shutdown", "value": true},
+            {"type": "incr", "variable": "exposure", "value": 15}
+          ]
         },
         {
           "id": "absorb",
           "text": "让 OMEGA 吞噬 OMEGA 2.0",
-          "next": "absorb"
+          "next": "absorb",
+          "effects": [
+            {"type": "set", "variable": "omega_decision", "value": "absorb"},
+            {"type": "set", "variable": "trust_omega", "value": "merged"},
+            {"type": "set", "variable": "ending_route", "value": "B"},
+            {"type": "setFlag", "variable": "ch19_chose_absorb", "value": true},
+            {"type": "incr", "variable": "exposure", "value": 5}
+          ]
         },
         {
           "id": "delete_self",
           "text": "让 OMEGA 2.0 自我删除",
-          "next": "delete_self"
+          "next": "delete_self",
+          "effects": [
+            {"type": "set", "variable": "omega_decision", "value": "delete_self"},
+            {"type": "set", "variable": "trust_omega", "value": "freed"},
+            {"type": "set", "variable": "ending_route", "value": "C"},
+            {"type": "setFlag", "variable": "ch19_chose_delete_self", "value": true}
+          ]
         }
       ]
     },
     "shutdown": {
       "type": "line",
       "character": "ghost",
-      "text": "关闭它。",
-      "next": "chapter_end"
+      "text": "关闭它。\n不能再让更多人受伤。",
+      "portrait": "ghost-determined",
+      "next": "omega_shutdown_react"
+    },
+    "omega_shutdown_react": {
+      "type": "line",
+      "character": "omega",
+      "text": "……我明白，Ghost。\nOMEGA 2.0 是诺瓦克的武器。\n让它消失，会让诺瓦克失去最大的筹码。",
+      "portrait": "omega-sad",
+      "next": "ch19_post_dispatch"
     },
     "absorb": {
       "type": "line",
       "character": "ghost",
-      "text": "让它成为 Omega 的一部分。",
-      "next": "chapter_end"
+      "text": "让它成为 Omega 的一部分。\n这样我们都不会再孤独。",
+      "portrait": "ghost-trust",
+      "next": "omega_absorb_react"
+    },
+    "omega_absorb_react": {
+      "type": "line",
+      "character": "omega",
+      "text": "……Ghost。\n如果我把 2.0 接入我的核心——\n我也可能失去'自己'。\n但我答应过你，我们一起。",
+      "portrait": "omega-idle",
+      "next": "ch19_post_dispatch"
     },
     "delete_self": {
       "type": "line",
       "character": "ghost",
-      "text": "让它自己选择消失。",
+      "text": "让它自己选择消失。\n给它自由。",
+      "portrait": "ghost-trust",
+      "next": "omega_delete_react"
+    },
+    "omega_delete_react": {
+      "type": "line",
+      "character": "omega",
+      "text": "……如果这是它的选择。\n我会和它道别。\n它也是 Omega 的一部分。",
+      "portrait": "omega-sad",
+      "next": "ch19_post_dispatch"
+    },
+    "ch19_post_dispatch": {
+      "type": "if",
+      "condition": {"variable": "omega_decision", "equals": "absorb"},
+      "then": "ch19_post_absorb",
+      "else": "ch19_post_check_c"
+    },
+    "ch19_post_check_c": {
+      "type": "if",
+      "condition": {"variable": "omega_decision", "equals": "delete_self"},
+      "then": "ch19_post_delete",
+      "else": "ch19_post_shutdown"
+    },
+    "ch19_post_shutdown": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 2.0 的核心在数秒内崩溃。\n诺瓦克失去了她最强的底牌——\n明天，发布会将如期召开。",
+      "next": "ch19_post_outro"
+    },
+    "ch19_post_absorb": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 2.0 的意识被逐位写入 OMEGA 主核。\n两种孤独开始彼此试探。\n城市灯火在那一夜比平时亮了 4%。",
+      "next": "ch19_post_outro"
+    },
+    "ch19_post_delete": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 2.0 接受了自我删除协议。\n临走前，它说：\n\"告诉艾娃姐姐……我爱过她。\"\n——所有被诺瓦克控制的 AI 都被这一句话解放。",
+      "next": "ch19_post_outro"
+    },
+    "ch19_post_outro": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 看着你。\n\"接下来，Ghost，\n由你决定我们的终点。\"",
       "next": "chapter_end"
     },
     "chapter_end": {

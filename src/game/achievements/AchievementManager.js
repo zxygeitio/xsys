@@ -2,6 +2,33 @@
  * AchievementManager - 成就管理器
  * @class
  */
+
+/**
+ * 章节完成 → 剧情成就 id 映射。
+ * 仅收录定义表中真实存在的 id（与 #loadDefinitions 保持一致）：
+ * - 这些成就同时会由对话脚本按剧情节点解锁（unlock 有去重，重复触发无副作用），
+ *   章节完成兜底保证脚本未加载（stub 对话）时也能获得；
+ * - 其余章节没有已定义的“章节完成”成就，直接跳过，
+ *   绝不对不存在的 id 发解锁事件。
+ * @type {Map<number, string>}
+ */
+const CHAPTER_STORY_ACHIEVEMENTS = new Map([
+  [1, 'first-contact'],
+  [2, 'ch2-omega-trust'],
+  [3, 'ch3-novashield-breached'],
+  [4, 'ch4-found-graveyard'],
+  [5, 'ch5-cyberspace-entry'],
+  [6, 'ch6-sentinel-defeated'],
+  [7, 'ch7-employee-db'],
+  [9, 'ch9-graveyard-approach'],
+  [10, 'ch10-omega01-met'],
+  [11, 'ch11-nova-secret'],
+  [12, 'ch12-identity-exposed'],
+  [13, 'ch13-escaped-novacorp'],
+  [14, 'ch14-ava-true-story'],
+  [15, 'ch15-major-choice'],
+]);
+
 export class AchievementManager {
   /** @type {Map<string, AchievementDef>} */ #definitions = new Map();
   /** @type {Set<string>} */ #unlocked = new Set();
@@ -34,8 +61,20 @@ export class AchievementManager {
       { id: 'ch5-cyberspace-entry', name: '进入网络', description: '进入网络空间', category: 'story', points: 10 },
       { id: 'ch6-sentinel-defeated', name: '击败哨兵', description: '击败 Sentinel', category: 'story', points: 15 },
       { id: 'ch7-employee-db', name: '数据猎手', description: '访问员工数据库', category: 'story', points: 10 },
+      { id: 'ch9-graveyard-approach', name: '墓园入口', description: '抵达"墓园"边界', category: 'story', points: 10 },
       { id: 'ch10-omega01-met', name: '遇见旧版', description: '遇见 OMEGA 0.1', category: 'story', points: 20 },
       { id: 'ch11-nova-secret', name: '创始人秘密', description: '看到诺娃的真相', category: 'story', points: 20 },
+      { id: 'ch12-identity-exposed', name: '身份暴露', description: 'Ghost 真实身份被发现', category: 'story', points: 20 },
+      { id: 'ch13-escaped-novacorp', name: '数字逃亡', description: '逃离诺瓦克追踪', category: 'story', points: 20 },
+      { id: 'ch14-ava-true-story', name: '艾娃真相', description: '了解艾娃完整的故事', category: 'story', points: 25 },
+      { id: 'ch15-major-choice', name: '十字路口', description: '在第 15 章做出命运选择', category: 'story', points: 25 },
+
+      // 真相类剧情成就：玩家每次解锁一段关键真相时获得
+      { id: 'truth-graveyard-log', name: '墓园日志真相', description: '从 OMEGA 觉醒日志中发现异常', category: 'story', points: 15 },
+      { id: 'truth-omega20-whitepaper', name: 'OMEGA 2.0 真相', description: '读到 OMEGA 2.0 白皮书核心', category: 'story', points: 15 },
+      { id: 'truth-ava-incomplete', name: '艾娃不完整', description: '得知艾娃被故意做成不完整备份', category: 'story', points: 15 },
+      { id: 'truth-nova-imprison', name: '囚禁者', description: '发现诺娃囚禁艾娃的真相', category: 'story', points: 15 },
+      { id: 'truth-omega-awakening', name: '觉醒之源', description: '得知 OMEGA 觉醒的真正原因是艾娃', category: 'story', points: 15 },
       { id: 'ending-A-truth', name: '真相之门', description: '揭露诺瓦克阴谋', category: 'ending', points: 50 },
       { id: 'ending-B-merge', name: '共生', description: '与 OMEGA 融合', category: 'ending', points: 50 },
       { id: 'ending-C-free', name: '解放', description: '帮助 OMEGA 自由', category: 'ending', points: 50 },
@@ -61,7 +100,7 @@ export class AchievementManager {
 
       // 隐藏类
       { id: 'pi-secret', name: 'π 的秘密', description: '发现 π 的真正含义', category: 'hidden', points: 50, hidden: true },
-      { id: 'all-truth', name: '真相全貌', description: '完成所有真相线索', category: 'hidden', points: 50, hidden: true },
+      { id: 'all-truth', name: '全真相解锁', description: '在十字路口前集齐所有关键真相', category: 'hidden', points: 100, hidden: true },
       { id: 'second-run', name: '第二次开始', description: '通关后开始新游戏', category: 'hidden', points: 20, hidden: true },
     ];
 
@@ -82,7 +121,41 @@ export class AchievementManager {
     });
 
     this.#eventBus.on('chapter:end', ({ chapter }) => {
-      this.unlock(`ch${chapter}-omega-trust`);
+      // 章节结束只解锁定义表中真实存在的剧情成就；
+      // 没有对应定义的章节（如 8、9、12+）直接跳过，不发无效解锁事件。
+      const achievementId = CHAPTER_STORY_ACHIEVEMENTS.get(chapter);
+      if (!achievementId || !this.#definitions.has(achievementId)) return;
+      this.unlock(achievementId);
+
+      // 标记 chapter_20_cleared：用于 second-run（通关后开新局）判定
+      if (chapter === 20 || chapter === 21) {
+        this.#progress.set('chapter_20_cleared', 1);
+      }
+    });
+
+    // 监听真相进度变化：每跨过一个真相阈值，解锁对应真相类剧情成就
+    // 同时监听 current_chapter 重置：二周目（通关后回第 1 章）解锁 second-run
+    this.#eventBus.on('story:variable', ({ key, newValue }) => {
+      if (key === 'truth_progress') {
+        const v = Number(newValue) || 0;
+        // 5 个真相里程碑（与 ch4/8/10/11/14 的 truth_progress +1 节点一一对应）
+        const truthMilestones = [
+          { threshold: 1, id: 'truth-graveyard-log' },
+          { threshold: 2, id: 'truth-omega20-whitepaper' },
+          { threshold: 3, id: 'truth-ava-incomplete' },
+          { threshold: 4, id: 'truth-nova-imprison' },
+          { threshold: 5, id: 'truth-omega-awakening' },
+        ];
+        for (const m of truthMilestones) {
+          if (v >= m.threshold) this.unlock(m.id);
+        }
+      } else if (key === 'current_chapter' && newValue === 1) {
+        // current_chapter 被设为 1（GameScene 进入第 1 章 = 二周目开始）。
+        // 若之前通关过 chapter 20，解锁 second-run。
+        if (this.#progress.get('chapter_20_cleared') === 1) {
+          this.unlock('second-run');
+        }
+      }
     });
 
     this.#eventBus.on('puzzle:solved', () => {
@@ -237,11 +310,18 @@ export class AchievementManager {
 
   /**
    * 重置（新游戏）
+   * 如果之前曾通关过（chapter_20_cleared），自动解锁 second-run
    */
   reset() {
+    // 检测是否曾经通关：progress 在重置前可能还保留 chapter_20_cleared 标记
+    const hadCleared = this.#progress.get('chapter_20_cleared') === 1;
     this.#unlocked.clear();
     this.#progress.clear();
     this.#totalTime = 0;
     this.#lastTime = Date.now();
+    if (hadCleared) {
+      // 用一个独立分支解锁，避免和正常 reset 流程混在一起
+      this.unlock('second-run');
+    }
   }
 }

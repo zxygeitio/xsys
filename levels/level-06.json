@@ -19,17 +19,14 @@
       "data": {
         "inputs": ["A", "B", "C"],
         "outputs": ["RESULT"],
-        "truthTable": {
-          "000": false, "001": false, "010": false, "100": false, "111": false
-        },
         "expected": true,
         "gatePalette": ["AND", "OR", "NOT", "XOR", "NAND"],
         "maxGates": 4,
         "targetOutput": "RESULT"
       },
       "hints": [
-        "Sentinel 只在所有输入相同时通过。",
-        "其他情况拒绝——构造一个 XOR：相同→false，不同→true。"
+        "勾选要纳入决策的输入，让输出 RESULT 与目标状态（true）一致。",
+        "输出门对所有已勾选的输入做 AND 运算——想让输出为 true，就必须把全部输入都激活。"
       ],
       "onSolve": { "setFlag": "ch6_puzzle_solved" }
     }

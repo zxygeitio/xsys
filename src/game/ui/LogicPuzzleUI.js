@@ -27,6 +27,8 @@ export class LogicPuzzleUI extends PuzzleUI {
     setTimeout(() => this.inputEl?.focus(), 100);
 
     this.inputEl.addEventListener('keydown', (e) => {
+      // 输入法组合期间（isComposing / keyCode 229）不触发提交
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter') {
         e.preventDefault();
         this.element?.querySelector('.puzzle-btn-submit')?.click();
@@ -78,7 +80,6 @@ export class SequencePuzzleUI extends LogicPuzzleUI {
     container.appendChild(inputGroup);
 
     this.renderInput(container, '输入缺失的数字');
-    container.appendChild(inputGroup);
   }
 
   onSubmit() {
@@ -184,6 +185,7 @@ export class LogicCircuitPuzzleUI extends LogicPuzzleUI {
   /** @type {HTMLElement|null} */ #gridEl;
   /** @type {HTMLCanvasElement|null} */ #canvas;
   /** @type {Object} */ #circuit = {};
+  /** @type {number} */ #gateIdCounter = 0;
   /** @type {string|null} */ #draggingGate = null;
   /** @type {Map<string, HTMLInputElement>} */ #inputToggles = new Map();
 
@@ -272,17 +274,18 @@ export class LogicCircuitPuzzleUI extends LogicPuzzleUI {
   }
 
   /**
-   * 将玩家勾选的输入构造成目标输出电路。
+   * 构造用于验证的电路。
+   * 在现有电路上合并目标输出门，而不是整体重建：
+   * 整体重建会覆盖玩家拖放的门，并把 id 计数归零导致重复 id。
+   * 判定语义保持不变：目标输出门 = AND(玩家勾选的输入)。
    * @private
    */
   #buildCircuit() {
     const inputs = Array.from(this.#inputToggles.values()).map((checkbox) => checkbox.checked);
     const targetOutput = this.puzzle.config.data.targetOutput || 'RESULT';
     this.#circuit = {
-      [targetOutput]: {
-        type: 'AND',
-        inputs,
-      },
+      ...this.#circuit,
+      [targetOutput]: { type: 'AND', inputs },
     };
     return this.#circuit;
   }
@@ -303,7 +306,9 @@ export class LogicCircuitPuzzleUI extends LogicPuzzleUI {
       const y = ((e.clientY - rect.top) / rect.height) * this.#canvas.height;
 
       if (this.#draggingGate) {
-        const id = `g${Object.keys(this.#circuit).length + 1}`;
+        // id 单调递增保证唯一：按 keys 长度命名会随重建归零而撞名。
+        this.#gateIdCounter += 1;
+        const id = `g${this.#gateIdCounter}`;
         this.#circuit[id] = {
           type: this.#draggingGate,
           x,
@@ -347,6 +352,8 @@ export class LogicCircuitPuzzleUI extends LogicPuzzleUI {
     ctx.font = 'bold 14px monospace';
     ctx.textAlign = 'center';
     Object.entries(this.#circuit).forEach(([id, gate]) => {
+      // 目标输出门由勾选状态驱动，没有画布坐标，跳过绘制。
+      if (typeof gate.x !== 'number' || typeof gate.y !== 'number') return;
       ctx.fillStyle = '#2d1b4e';
       ctx.strokeStyle = '#d300c5';
       ctx.lineWidth = 2;

@@ -10,14 +10,20 @@
   "scene": { "background": "echo-safehouse", "music": "reveal" },
   "puzzles": [
     {
-      "id": "cipher-master",
+      "id": "cipher-master-a",
       "type": "cipher-vigenere",
       "title": "破解主系统 (A 路线)",
       "data": {
+        "ciphertext": "LLR MZHXS AW EXDREWWH",
+        "key": "SENTINEL",
         "keys": ["AVA", "GHOST", "OMEGA", "SENTINEL", "ECHO"],
         "answer": "THE TRUTH IS REVEALED"
       },
-      "hints": ["5 段，每段一个名字。"],
+      "hints": [
+        "维吉尼亚密码：先在密钥框输入一个名字，再逐词核对预览。",
+        "密钥是五个候选名字之一——第六章把守诺瓦克主系统入口的那个'数字卫兵'。",
+        "明文共 4 个词，是一句完整的真相宣言。"
+      ],
       "onSolve": { "setFlag": "ch15_truth_solved" }
     },
     {
@@ -44,5 +50,5 @@
     }
   ],
   "dialogueScript": "chapter-15",
-  "onComplete": "level-16-or-17-or-18"
+  "onComplete": "level-16"
 }

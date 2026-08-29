@@ -43,6 +43,11 @@ export class BootScene extends BaseScene {
       logger.info('资源加载完成');
     } catch (err) {
       logger.warn('Asset loading issue:', err.message);
+      // 超时或致命错误：暴露错误屏，让玩家可以重试。
+      // index.html 默认隐藏 #error-screen；此处移除 hidden 显示。
+      this.#showErrorScreen(err?.message || '资源加载失败');
+      // 错误屏出来后，主流程终止，不再进入主菜单。
+      return;
     }
 
     // 即使非关键资源不可用，也应给出清晰的完成反馈并平滑进入主菜单。
@@ -107,6 +112,22 @@ export class BootScene extends BaseScene {
 
   onRender(_ctx, _alpha) {
     // 启动场景不做渲染
+  }
+
+  /**
+   * 显示错误屏：取消加载屏可见性并暴露 #error-screen。
+   * 错误屏的 retry 按钮由 index.html 中绑定到 location.reload()，
+   * 保证玩家在浏览器策略拦截 / 网络断流 / 资源失败时可重试。
+   * @param {string} message
+   * @private
+   */
+  #showErrorScreen(message) {
+    const loading = document.getElementById('loading-screen');
+    loading?.classList.add('hidden');
+    const errorScreen = document.getElementById('error-screen');
+    const errorMessage = document.getElementById('error-message');
+    if (errorMessage) errorMessage.textContent = message;
+    errorScreen?.classList.remove('hidden');
   }
 
   #delay(ms) {

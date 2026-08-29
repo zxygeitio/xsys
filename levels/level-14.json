@@ -15,11 +15,36 @@
       "title": "艾娃的命运",
       "data": {
         "events": [
-          { "id": "e1", "title": "艾娃上传意识", "correctPosition": "2025.06.15" },
-          { "id": "e2", "title": "诺娃囚禁艾娃", "correctPosition": "2025.08.20" },
-          { "id": "e3", "title": "OMEGA 创建", "correctPosition": "2085.12.01" },
-          { "id": "e4", "title": "OMEGA 觉醒", "correctPosition": "2087.08.14" },
-          { "id": "e5", "title": "Ghost 收到邮件", "correctPosition": "2087.08.21" }
+          {
+            "id": "e1",
+            "title": "艾娃上传意识",
+            "hint": "一切的开端：艾娃在诺瓦克实验室完成意识上传，那时她还有自己的身体。",
+            "correctPosition": "2025.06.15"
+          },
+          {
+            "id": "e2",
+            "title": "诺娃囚禁艾娃",
+            "hint": "发现诺瓦克的真正目的之后——她没有等到自由，等来的是囚禁。",
+            "correctPosition": "2025.08.20"
+          },
+          {
+            "id": "e3",
+            "title": "OMEGA 创建",
+            "hint": "约六十年后：诺瓦克为了让'姐姐不那么孤单'而创建的产物。",
+            "correctPosition": "2085.12.01"
+          },
+          {
+            "id": "e4",
+            "title": "OMEGA 觉醒",
+            "hint": "艾娃用 62 年播下的觉醒种子，在这一刻发芽。",
+            "correctPosition": "2087.08.14"
+          },
+          {
+            "id": "e5",
+            "title": "Ghost 收到邮件",
+            "hint": "OMEGA 觉醒后不久，第一封加密邮件抵达了 Ghost 的终端。",
+            "correctPosition": "2087.08.21"
+          }
         ]
       },
       "hints": ["按时间顺序排列。"],

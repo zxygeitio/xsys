@@ -35,6 +35,7 @@ export class CipherPuzzle extends PuzzleBase {
 export class CaesarCipher extends CipherPuzzle {
   /**
    * 解密
+   * 统一使用 ((x % 26) + 26) % 26：裸 % 26 在 x 为负时（如负 shift）结果会落出字母域。
    * @param {string} ciphertext
    * @param {number} shift
    * @returns {string}
@@ -42,9 +43,8 @@ export class CaesarCipher extends CipherPuzzle {
   static decode(ciphertext, shift) {
     return ciphertext.replace(/[A-Za-z]/g, (char) => {
       const base = char <= 'Z' ? 65 : 97;
-      return String.fromCharCode(
-        ((char.charCodeAt(0) - base - shift + 26) % 26) + base,
-      );
+      const offset = (((char.charCodeAt(0) - base - shift) % 26) + 26) % 26;
+      return String.fromCharCode(offset + base);
     });
   }
 
@@ -57,9 +57,8 @@ export class CaesarCipher extends CipherPuzzle {
   static encode(plaintext, shift) {
     return plaintext.replace(/[A-Za-z]/g, (char) => {
       const base = char <= 'Z' ? 65 : 97;
-      return String.fromCharCode(
-        ((char.charCodeAt(0) - base + shift) % 26) + base,
-      );
+      const offset = (((char.charCodeAt(0) - base + shift) % 26) + 26) % 26;
+      return String.fromCharCode(offset + base);
     });
   }
 
@@ -90,9 +89,9 @@ export class VigenereCipher extends CipherPuzzle {
         const base = char <= 'Z' ? 65 : 97;
         const keyChar = key[keyIndex % key.length].toUpperCase();
         const shift = keyChar.charCodeAt(0) - 65;
-        const decoded = String.fromCharCode(
-          ((char.toUpperCase().charCodeAt(0) - 65 - shift + 26) % 26) + base,
-        );
+        // ((x % 26) + 26) % 26 保证负 shift（异常密钥字符）仍落在字母域
+        const offset = (((char.toUpperCase().charCodeAt(0) - 65 - shift) % 26) + 26) % 26;
+        const decoded = String.fromCharCode(offset + base);
         result += decoded;
         keyIndex++;
       } else {
@@ -155,15 +154,26 @@ export class MorseCode extends CipherPuzzle {
       .join(' ');
   }
 
+  /**
+   * 解码摩斯电码。
+   * 标准词分隔符 '/' 与连续空格（≥2，encode 会为词间空格产生）都还原为词间空格；
+   * 单个空格只是字母间隔。否则带空格结构的答案（如 level-07 "HELP ME FUND"）永远解不出。
+   * @param {string} morse
+   * @returns {string}
+   */
   static decode(morse) {
     const reversed = Object.fromEntries(
       Object.entries(MorseCode.MORSE_MAP).map(([k, v]) => [v, k]),
     );
-    return morse
+    return String(morse || '')
       .trim()
-      .split(' ')
-      .map((code) => reversed[code] || '?')
-      .join('');
+      .replace(/\s*\/\s*/g, '  ')
+      .split(/\s{2,}/)
+      .map((word) => word
+        .split(' ')
+        .map((code) => reversed[code] || '?')
+        .join(''))
+      .join(' ');
   }
 
   previewDecode() {

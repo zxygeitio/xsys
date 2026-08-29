@@ -63,7 +63,7 @@
    ├── "打开" → 直接进入加密内容
    ├── "删除" → 邮件 5 秒后自动重发
    └── "追踪" → 追踪失败，进入"打开"分支
-02:30        [谜题触发] Caesar 谜题"ZLQYH PU AOL..."
+02:30        [谜题触发] Caesar 谜题"NOVZA PU AOL..."
 05:00        [谜题完成] 解密后看到 Omega 信息
 05:15        [分支 2] 玩家选择如何回复
    ├── "怀疑" → 信任+10，警惕+10
@@ -80,7 +80,7 @@
 ```yaml
 puzzle_id: caesar-1
 type: cipher-caesar
-ciphertext: "ZLQYH PU AOL JOLCLU PUJL WVZZPZ HUK ZVTL OHUK"
+ciphertext: "NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW"
 shift: 7
 answer: "GHOST IN THE MIDDLE THEY WATCH AND WONT STOP"
 max_attempts: 5
@@ -415,7 +415,7 @@ hint: "员工的姓名是 Base64 编码的"
 ```yaml
 puzzle_id: caesar-2
 type: cipher-caesar
-ciphertext: "JRYPELX FGNYVX"
+ciphertext: "JRUQTDJJ FHHJXX"
 shift: 5
 answer: "EMPLOYEE ACCESS"
 ```
@@ -449,7 +449,7 @@ answer: "HELP ME FUND"  # Help me Fund
 ```yaml
 puzzle_id: vigenere-1
 type: cipher-vigenere
-ciphertext: "ZLQYHAOL IYVVMVUPUN..."
+ciphertext: "UTSYT CR QONR..."
 key: "OMEGA"
 answer: "GHOST THE PROTOCOL"
 context: "OMEGA 2.0 启动密钥的一部分"
@@ -565,7 +565,7 @@ OMEGA 0.1：
 ```yaml
 puzzle_id: vigenere-2
 type: cipher-vigenere
-ciphertext: "ZBLFV KP JPNWYL..."
+ciphertext: "AGIVZ OR VRTDFIXIAG..."
 key: "AVA"
 answer: "ALIVE OR ARTIFICIAL"
 ```
@@ -635,7 +635,7 @@ hints:
 puzzle_id: escape-password-1
 type: cipher-caesar
 time_limit: 30000  # 30 秒
-ciphertext: "YHKRKK"
+ciphertext: "XYFNWX"
 shift: 5
 answer: "STAIRS"
 context: "紧急撤离程序的最后一道锁"

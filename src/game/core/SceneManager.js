@@ -68,10 +68,24 @@ export class SceneManager {
         this.#current.onExit();
       }
 
+      // 栈内覆盖层（暂停/对话等）同样需要 onExit：与 pop 相同的语义，
+      // 否则切场景后覆盖层的 window 监听、事件订阅、计时器全部泄漏
+      while (this.#stack.length > 0) {
+        const stacked = this.#stack.pop();
+        try {
+          stacked.onExit();
+        } catch (err) {
+          logger.error(`栈内场景 ${stacked.name ?? '(unnamed)'} onExit 失败`, err);
+        }
+      }
+
       const previous = this.#current;
       this.#current = next;
 
-      // 进入新场景
+      // onEnter 期间允许场景自行压栈覆盖层（如 GameScene.onEnter 内 push('dialogue')
+      // 播放章节开场对话）：此时旧场景已完全退出、栈已清空，压栈落点正确，
+      // 故临时解除转场守卫；淡入阶段重新置位，继续拦截输入驱动的压栈
+      this.#transitioning = false;
       try {
         await next.onEnter(params || {});
       } catch (err) {
@@ -82,8 +96,9 @@ export class SceneManager {
 
       this.#game.eventBus.emit('scene:change', { from: previous?.name, to: name });
 
-      // 转场：淡入
+      // 转场：淡入（重新进入转场期，拦截转场窗口内的压栈）
       if (transition !== 'none') {
+        this.#transitioning = true;
         await this.#playTransition(transition, 'in');
       }
 
@@ -101,6 +116,14 @@ export class SceneManager {
    * @returns {Promise<void>}
    */
   async push(name, params) {
+    // 转场期（switchTo 的淡入/淡出窗口）禁止压栈：此时旧场景正在退场，
+    // 压上来的覆盖层会挂在退场场景之上并留下残留栈项。
+    // onEnter 窗口已解除守卫，场景初始化期间自行压栈（如开场对话）不受影响
+    if (this.#transitioning) {
+      logger.warn(`场景转场中，忽略压栈请求：${name}`);
+      return;
+    }
+
     const next = this.#scenes.get(name);
     if (!next) throw new Error(`Scene not found: ${name}`);
 

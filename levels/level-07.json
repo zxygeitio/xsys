@@ -20,7 +20,11 @@
         "ciphertext": "QVNBLUxFQ0g=",
         "answer": "ASA-LECH"
       },
-      "hints": ["员工 ID 是 Base64 编码。"],
+      "hints": [
+        "员工 ID 是 Base64 编码。",
+        "Base64 每 4 个字符对应 3 个原始字节，把整串密文（含结尾的 '=' 填充符）粘进任意 Base64 解码工具即可。",
+        "没有工具也可以手算：每个字符按 Base64 字母表换成 6 位二进制，再按 8 位一组读成字符。"
+      ],
       "onSolve": { "setFlag": "ch7_puzzle1_solved" }
     },
     {
@@ -28,7 +32,7 @@
       "type": "cipher-caesar",
       "title": "访问权限验证",
       "data": {
-        "ciphertext": "JRYPELX FGNYVX",
+        "ciphertext": "JRUQTDJJ FHHJXX",
         "shift": 5,
         "answer": "EMPLOYEE ACCESS"
       },
@@ -43,7 +47,11 @@
         "morse": ".... . .-.. .--. / -- . / ..-. ..- -. -..",
         "answer": "HELP ME FUND"
       },
-      "hints": ["点划组合……"],
+      "hints": [
+        "点划组合……",
+        "谜题界面里的'参考表'列出了每个字母对应的点划，照着逐段翻译即可。",
+        "单个空格分隔字母，'/ ' 表示单词之间的停顿——先翻字母，再拼单词。"
+      ],
       "onSolve": { "setFlag": "ch7_puzzle3_solved" }
     }
   ],

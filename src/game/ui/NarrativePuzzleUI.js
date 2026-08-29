@@ -131,7 +131,8 @@ export class CodeLogReaderPuzzleUI extends NarrativePuzzleUI {
 
     // 同步谜题内部状态；只有当前处于“异常”状态的行会参与验证。
     this.puzzle.setMarked?.(index, this.#markedAnomalies.has(index));
-    this.puzzle.attempts = Math.max(this.puzzle.attempts, this.#markedAnomalies.size + this.#markedNormal.size);
+    // 注意：不要把标记数写进 puzzle.attempts —— 尝试次数只能由错误提交产生，
+    // 进度展示统一走 #updateProgress 计数。
 
     this.#refreshLogDisplay();
     this.#updateProgress();
@@ -290,6 +291,7 @@ export class FileComparePuzzleUI extends NarrativePuzzleUI {
 export class TimelinePuzzleUI extends NarrativePuzzleUI {
   /** @type {Array} */ #events = [];
   /** @type {Map<string, string>} */ #placements = new Map();
+  /** @type {HTMLElement|null} */ #cardsEl = null;
 
   renderContent(container) {
     const intro = document.createElement('p');
@@ -319,20 +321,33 @@ export class TimelinePuzzleUI extends NarrativePuzzleUI {
     // 事件卡
     const cards = document.createElement('div');
     cards.className = 'timeline-cards';
+    this.#cardsEl = cards;
 
     this.#events.forEach((event) => {
       const card = document.createElement('div');
       card.className = 'timeline-card';
       card.draggable = true;
       card.dataset.eventId = event.id;
+      // 卡面只展示中性信息：correctPosition 就是槽位的正确答案，直接渲染即泄露。
       card.innerHTML = `
         <div class="timeline-card-title">${event.title}</div>
-        <div class="timeline-card-hint">${event.correctPosition || '?'}</div>
+        <div class="timeline-card-hint">${event.hint || '拖放到对应的时间点'}</div>
       `;
       card.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData('event-id', event.id);
       });
+      // 点击已放置的卡可将其取回底部卡堆，避免放错后被槽位永久卡住（软锁）。
+      card.addEventListener('click', () => this.#returnCardToPile(card));
       cards.appendChild(card);
+    });
+
+    // 拖回卡堆：把已放置的卡拖出槽位即可撤销。
+    cards.addEventListener('dragover', (e) => e.preventDefault());
+    cards.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const eventId = e.dataTransfer.getData('event-id');
+      const card = cards.querySelector(`[data-event-id="${eventId}"]`);
+      if (card) this.#returnCardToPile(card);
     });
 
     timeline.appendChild(cards);
@@ -353,22 +368,37 @@ export class TimelinePuzzleUI extends NarrativePuzzleUI {
         e.preventDefault();
         const eventId = e.dataTransfer.getData('event-id');
         const card = cards.querySelector(`[data-event-id="${eventId}"]`);
-        if (card && slot.children.length === 1) {
-          slot.appendChild(card);
-          this.#placements.set(eventId, position);
-          this.puzzle.placeEvent(eventId, position);
-        }
+        if (!card) return;
+        // 槽位已有其他卡时，先让原卡退回卡堆，槽位内永不叠放；
+        // 重复把同一张卡放进同一槽位也只是幂等地重新放置。
+        const existing = slot.querySelector('.timeline-card');
+        if (existing && existing !== card) this.#returnCardToPile(existing);
+        slot.appendChild(card);
+        this.#placements.set(eventId, position);
+        this.puzzle.placeEvent(eventId, position);
       });
       slots.appendChild(slot);
     });
 
     container.appendChild(slots);
-
-    // 自动检查按钮（也可由提交按钮触发）
   }
 
   onSubmit() {
     const correct = this.puzzle.validate();
     this.handleResult(correct);
+  }
+
+  /**
+   * 把卡退回底部卡堆，并同步清除谜题模型中的放置记录。
+   * @param {HTMLElement} card
+   * @private
+   */
+  #returnCardToPile(card) {
+    if (!this.#cardsEl) return;
+    if (card.parentElement === this.#cardsEl) return;
+    this.#cardsEl.appendChild(card);
+    const eventId = card.dataset.eventId;
+    this.#placements.delete(eventId);
+    this.puzzle.removeEvent?.(eventId);
   }
 }

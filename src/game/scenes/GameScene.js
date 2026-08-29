@@ -407,6 +407,21 @@ export class GameScene extends BaseScene {
     });
   }
 
+  /**
+   * 被覆盖层（对话/谜题/暂停）压栈暂停时冻结 HUD 章节计时，
+   * 避免玩家读剧情、解题或挂机在菜单时章节时长继续累计。
+   */
+  onPause() {
+    this.#hud?.pauseTimer();
+  }
+
+  /**
+   * 恢复到栈顶时继续 HUD 章节计时（已累计时长保留）。
+   */
+  onResume() {
+    this.#hud?.resumeTimer();
+  }
+
   onExit() {
     // 清理所有定时器
     this.#clearAllTimeouts();

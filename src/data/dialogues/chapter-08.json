@@ -55,6 +55,13 @@
       "type": "line",
       "character": "narrator",
       "text": "OMEGA 2.0 启动密钥的一部分被解密。\n[屏幕角落显示倒计时：30 天]",
+      "next": "truth_progress_ch8"
+    },
+    "truth_progress_ch8": {
+      "type": "action",
+      "actions": [
+        {"type": "incr", "variable": "truth_progress", "value": 1}
+      ],
       "next": "omega_countdown"
     },
     "omega_countdown": {

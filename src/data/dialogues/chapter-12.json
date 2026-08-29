@@ -69,13 +69,13 @@
     "almost_caught": {
       "type": "line",
       "character": "narrator",
-      "text": "保安踢开了门——\n但 Ghost 已经消失在地下通道。",
+      "text": "保安踢开了门——\n但 Ghost 已经消失在地下通道。\nOMEGA 在最后一刻把他的摄像头信号伪装成宠物走动。\n\"……走，\"她说，\"你欠我一次。\"",
       "next": "escaped"
     },
     "escaped": {
       "type": "line",
       "character": "narrator",
-      "text": "Ghost 站在雨中，看着身后的公寓被警车包围。\n他的身份……暴露了。",
+      "text": "Ghost 站在雨中，看着身后的公寓被警车包围。\n他的身份……暴露了。\n但他活着。OMEGA 在他耳机里轻轻地说：\n\"下次……别让我这么晚才出手。\"",
       "next": "chapter_end"
     },
     "chapter_end": {

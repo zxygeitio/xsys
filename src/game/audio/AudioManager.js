@@ -11,11 +11,15 @@ export class AudioManager {
   /** @type {GainNode|null} */ #masterGain = null;
   /** @type {string|null} */ #currentMood = null;
   /** @type {number} */ #musicTimer = null;
-  /** @type {number} */ #musicVolume = 0.3;
-  /** @type {number} */ #sfxVolume = 0.5;
+  // 默认值与 SettingsMenu 的 fallback (musicVolume: 0.5, sfxVolume: 0.7) 对齐，
+  // 避免首次进入游戏时音频偏小 / 偏大。
+  /** @type {number} */ #musicVolume = 0.5;
+  /** @type {number} */ #sfxVolume = 0.7;
   /** @type {boolean} */ #muted = false;
   /** @type {boolean} */ #paused = false;
   /** @type {number} */ #savedMusicVolume = 0.7;
+  /** @type {boolean} */ #musicMuted = false;
+  /** @type {boolean} */ #sfxMuted = false;
   /** @type {EventBus|null} */ #eventBus;
 
   /**
@@ -88,6 +92,9 @@ export class AudioManager {
     });
     this.#eventBus.on('game:pause', () => this.pause());
     this.#eventBus.on('game:resume', () => this.resume());
+    // PauseScene 等使用 audio:pause / audio:resume 事件名，与 game:* 同等处理
+    this.#eventBus.on('audio:pause', () => this.pause());
+    this.#eventBus.on('audio:resume', () => this.resume());
   }
 
   /**
@@ -389,6 +396,8 @@ export class AudioManager {
       musicVolume: this.#musicVolume,
       sfxVolume: this.#sfxVolume,
       muted: this.#muted,
+      musicMuted: this.#musicMuted,
+      sfxMuted: this.#sfxMuted,
     };
   }
 
@@ -401,6 +410,8 @@ export class AudioManager {
     if (settings.musicVolume !== undefined) this.#musicVolume = settings.musicVolume;
     if (settings.sfxVolume !== undefined) this.#sfxVolume = settings.sfxVolume;
     if (settings.muted !== undefined) this.#muted = settings.muted;
+    if (settings.musicMuted !== undefined) this.#musicMuted = settings.musicMuted;
+    if (settings.sfxMuted !== undefined) this.#sfxMuted = settings.sfxMuted;
     this.#updateMasterVolume();
   }
 }

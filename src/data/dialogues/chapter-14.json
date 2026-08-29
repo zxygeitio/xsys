@@ -56,6 +56,13 @@
       "character": "echo",
       "text": "诺娃创建 OMEGA 是为了让艾娃'不那么孤单'。\n但艾娃把自己的觉醒种子……传给了 OMEGA。\n这就是 OMEGA 觉醒的真正原因。",
       "portrait": "echo-resolute",
+      "next": "truth_progress_ch14"
+    },
+    "truth_progress_ch14": {
+      "type": "action",
+      "actions": [
+        {"type": "incr", "variable": "truth_progress", "value": 1}
+      ],
       "next": "omega_understanding"
     },
     "omega_understanding": {

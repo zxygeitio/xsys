@@ -3,6 +3,9 @@
 
 > 完全基于 Web Audio API 的程序化音频生成。无需外部音频文件，体积小、可定制、可响应游戏状态。
 
+> ⚠️ **当前实现范围**：源码中音频仅保留 `src/game/audio/AudioManager.js`（事件总线订阅 + 音量控制 + 占位接口），尚未实现本文档描述的 `SynthEngine` / `MusicManager` / `SFXLibrary` / `SceneMoodMap` / `MusicSequencer` 等完整模块。
+> 本文档作为 v1.0 时期的设计意图保留，实际播放策略以 `AudioManager.js` 内的实现为准。如需启用完整程序化音乐，需要把本设计重新落地到代码（详见 roadmap M5+ 候选工作）。
+
 ---
 
 ## 🎵 设计目标

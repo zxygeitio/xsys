@@ -60,6 +60,8 @@ export class GenericAnswerPuzzleUI extends PuzzleUI {
     this.#inputEl.placeholder = '输入你的答案…';
     this.#inputEl.autocomplete = 'off';
     this.#inputEl.addEventListener('keydown', (event) => {
+      // 输入法组合期间（isComposing / keyCode 229）不触发提交
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
         this.element?.querySelector('.puzzle-btn-submit')?.click();

@@ -69,6 +69,13 @@
       "text": "艾娃姐姐……不是'上传失败'……\n诺瓦克……故意的……\n让她'不完整'……让她'永远需要诺瓦克'……",
       "portrait": "omega-fear",
       "effects": [{"type": "glitch", "intensity": 0.5}],
+      "next": "truth_progress_ch10"
+    },
+    "truth_progress_ch10": {
+      "type": "action",
+      "actions": [
+        {"type": "incr", "variable": "truth_progress", "value": 1}
+      ],
       "next": "ghost_furious"
     },
     "ghost_furious": {

@@ -14,7 +14,7 @@ for (const chapter of chapters) {
     }, chapter);
 
     await expect(page.locator('.game-hud')).toHaveCount(1);
-    await expect(page.locator('.game-hud')).toContainText(`第 ${chapter} / 20 章`);
+    await expect(page.locator('.game-hud')).toContainText(`第 ${chapter} / ${chapter > 20 ? 21 : 20} 章`);
     await expect(page.locator('#dialog-box-instance')).toBeVisible({ timeout: 10000 });
   });
 }

@@ -65,6 +65,13 @@
       "character": "ghost",
       "text": "诺娃不是因为爱艾娃……\n是因为……她想永远占有艾娃……\n艾娃反抗后，被她囚禁了……",
       "portrait": "ghost-sad",
+      "next": "truth_progress_ch11"
+    },
+    "truth_progress_ch11": {
+      "type": "action",
+      "actions": [
+        {"type": "incr", "variable": "truth_progress", "value": 1}
+      ],
       "next": "omega_response"
     },
     "omega_response": {

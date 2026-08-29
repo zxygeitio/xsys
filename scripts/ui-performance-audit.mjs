@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 
-const baseURL = process.env.UI_AUDIT_URL || 'http://127.0.0.1:5173';
+const baseURL = process.env.UI_AUDIT_URL || `http://127.0.0.1:${process.env.PORT || 3000}`;
 const reportPath = new URL('../ui-performance-audit.json', import.meta.url);
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

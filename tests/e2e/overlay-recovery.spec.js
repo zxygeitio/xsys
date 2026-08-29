@@ -45,7 +45,10 @@ test.describe('覆盖层关闭后的输入恢复', () => {
     await page.keyboard.press('Space');
     await page.keyboard.press('S');
     await page.getByRole('button', { name: '打开邮件' }).click();
-    await page.keyboard.press('S');
+    // 注意不要按 S：快速跳过模式会让对话在放弃后自动冲刺到谜题重开节点，
+    // 使下方"栈顶是对话"的断言与 500ms 的重开窗口竞态（CI 负载下必飘）。
+    // 不按 S 时谜题照常弹出（push 只依赖 puzzle:start 的 500ms 防抖），
+    // 而放弃后对话会停在等待输入的剧情行上，断言确定成立。
 
     const puzzle = page.locator('.puzzle-ui');
     await expect(puzzle).toBeVisible({ timeout: 10000 });

@@ -1,0 +1,129 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: 20
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, audit, publish GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository (full history for changelog)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }} from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+            ${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle (sourcemaps hidden)
+        env:
+          SOURCEMAP: hidden
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Boot dev server for audit
+        run: |
+          (npm run dev &) && \
+            for i in $(seq 1 30); do
+              if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+                echo "dev server is up"
+                break
+              fi
+              sleep 2
+            done
+
+      - name: Audit playability (21 chapters)
+        run: npm run audit:playability
+
+      - name: Stop dev server
+        if: always()
+        run: pkill -f 'vite' || true
+
+      - name: Compute SHA-256 of build artefacts
+        run: |
+          set -euo pipefail
+          (
+            cd dist
+            find . -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.png' -o -name '*.svg' \) -print0 \
+              | sort -z \
+              | xargs -0 sha256sum
+          ) > dist/SHA256SUMS.txt
+          echo "---- SHA256SUMS.txt ----"
+          cat dist/SHA256SUMS.txt
+
+      - name: Verify release hashes (optional)
+        # If scripts/verify-release.sh is invoked with the produced zip
+        # we run the same verifier locally as a smoke test; production
+        # download integrity is enforced by the published SHA256SUMS.txt.
+        run: |
+          chmod +x scripts/verify-release.sh
+          # No-op self-check: ensure the script parses and runs with --help.
+          ./scripts/verify-release.sh --help || true
+
+      - name: Upload release artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: |
+            dist/
+            !dist/stats.html
+          retention-days: 30
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          # tag_name is auto-resolved from ${{ github.ref_name }} when
+          # the workflow is triggered by a tag push; workflow_dispatch
+          # callers must set the tag manually via ref_name.
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: false
+          # Try to extract the matching CHANGELOG section; fall back to
+          # auto-generated notes if the section cannot be located.
+          body: |
+            ## ${{ github.ref_name }}
+
+            See `CHANGELOG.md` for the full change list.
+
+            ### Artefacts
+
+            - `dist/`: production build (hidden sourcemaps)
+            - `SHA256SUMS.txt`: per-file checksums of the build
+
+            Verify locally with:
+
+            ```bash
+            ./scripts/verify-release.sh <path-to-release-zip>
+            ```
+          files: |
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true

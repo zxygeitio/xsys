@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/src/styles/terminal.css" />
   </head>
   <body>
+    <meta http-equiv="ScreenOrientation" content="autoRotate" />
     <div id="game-container">
       <div class="terminal-systembar terminal-systembar--top" aria-hidden="true">
         <span>OMEGA // DECRYPTION SHELL</span>
@@ -68,13 +69,84 @@
       <!-- Notification container -->
       <div id="notification-container" class="notification-container"></div>
 
-      <!-- Error screen (hidden by default) -->
+      <!-- Error screen (hidden by default; BootScene 30s 超时触发) -->
       <div id="error-screen" class="error-screen hidden" role="alert" aria-live="assertive">
         <h2>⚠ 系统错误</h2>
         <p id="error-message">未知错误</p>
-        <button id="error-retry">重试</button>
+        <button id="error-retry" type="button">重试</button>
+      </div>
+
+      <!-- Press start overlay: 在 loading 与菜单之间作为 user gesture 引导，
+           让 AudioContext 能被 resume；按下后广播 game:ready 并淡出。 -->
+      <div id="press-start-overlay" class="press-start-overlay" role="button" tabindex="0" aria-label="点击开始游戏">
+        <div class="press-start-inner">
+          <p class="press-start-title">CLICK TO START</p>
+          <p class="press-start-subtitle">▶ TAP OR PRESS ANY KEY</p>
+        </div>
+      </div>
+
+      <!-- Blur overlay: 浏览器失焦时显示，避免玩家误以为游戏崩溃。 -->
+      <div id="blurred-overlay" class="blurred-overlay hidden" role="status" aria-live="polite">
+        <div class="blurred-inner">
+          <p class="blurred-title">SESSION PAUSED</p>
+          <p class="blurred-subtitle">CLICK TO RESUME</p>
+        </div>
+      </div>
+
+      <!-- Rotate hint: 移动端竖屏时显示，提示用户横屏以获得最佳体验。 -->
+      <div id="rotate-hint" class="rotate-hint hidden" role="status" aria-live="polite">
+        <div class="rotate-hint-inner">
+          <p class="rotate-hint-title">↻ ROTATE DEVICE</p>
+          <p class="rotate-hint-subtitle">OMEGA PROTOCOL · LANDSCAPE</p>
+        </div>
       </div>
     </div>
+
+    <script>
+      // 错误屏重试：直接刷新页面，确保 BootScene / AssetLoader 重新初始化。
+      // 不依赖主模块，避免模块加载失败时 retry 也跟着失败。
+      (function bindErrorRetry() {
+        var retry = document.getElementById('error-retry');
+        if (!retry) return;
+        retry.addEventListener('click', function () {
+          try { window.location.reload(); } catch (e) { /* 忽略 */ }
+        });
+      })();
+
+      // Click-to-start overlay：玩家在加载完成后点击以获得 user gesture。
+      // 触发 AudioManager.init 内置的 click/keydown resume 监听器，并广播 game:ready。
+      // 任何 keydown / click 都触发，统一通过 pointerdown/keydown 监听，
+      // 避免 overlay 残留拦截主菜单交互。
+      (function bindPressStart() {
+        var overlay = document.getElementById('press-start-overlay');
+        if (!overlay) return;
+        var loading = document.getElementById('loading-screen');
+        function dismiss() {
+          if (overlay.classList.contains('hidden')) return;
+          overlay.classList.add('hidden');
+          // 同时确保 loading 已隐藏（BootScene 已完成时残留）
+          loading && loading.classList.add('hidden');
+          try { window.dispatchEvent(new CustomEvent('game:ready')); } catch (e) {}
+        }
+        // 调试模式（?debug）下 e2e/自动化无真实用户点击，自动隐藏以免遮挡主菜单；
+        // 生产环境仍需玩家点击以激活 AudioContext。
+        try {
+          if (new URLSearchParams(window.location.search).has('debug')) {
+            requestAnimationFrame(dismiss);
+          }
+        } catch (e) { /* ignore */ }
+        overlay.addEventListener('click', dismiss);
+        overlay.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            dismiss();
+          }
+        });
+      })();
+
+      // Blurred overlay: 浏览器失焦（tab 切换 / 最小化）时显示；
+      // 在 main.js / Game.js 中订阅 visibilitychange 即可，这里只保证 DOM 元素存在。
+    </script>
 
     <script type="module" src="/src/main.js"></script>
   </body>

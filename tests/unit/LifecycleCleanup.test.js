@@ -17,7 +17,9 @@ describe('UI 生命周期资源释放', () => {
     hud.destroy();
 
     expect(eventBus.on).toHaveBeenCalledWith('save:autosaved', expect.any(Function));
-    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    // HUD 现在订阅 4 个事件（save:autosaved / save:failed / hint:used / hud:show-keymap），
+    // 销毁时每个订阅都应释放，unsubscribe 调用次数等于订阅次数。
+    expect(unsubscribe).toHaveBeenCalledTimes(4);
     expect(removeSpy).toHaveBeenCalledWith('keydown', expect.any(Function));
     expect(document.querySelector('.game-hud')).toBeNull();
 

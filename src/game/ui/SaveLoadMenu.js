@@ -189,6 +189,15 @@ export class SaveLoadMenu extends UIComponent {
         this.#load(slot, type);
         break;
       case 'save':
+        // 二次确认：避免玩家误点 OVERWRITE 直接覆盖既有存档。
+        // 当前槽位有数据时弹原生 confirm；空槽位直接落盘（无需确认）。
+        if (this.#hasExistingSave(slot)) {
+          const slotLabel = String(slot + 1).padStart(2, '0');
+          const confirmed = confirm(
+            `OVERWRITE SLOT ${slotLabel}?\nCurrent archive will be lost. OK?`,
+          );
+          if (!confirmed) return;
+        }
         this.#save(slot);
         break;
       case 'delete':
@@ -202,6 +211,17 @@ export class SaveLoadMenu extends UIComponent {
         this.game.eventBus?.emit('save-load:close');
         break;
     }
+  }
+
+  /**
+   * 判断指定手动槽位是否已有存档，用于决定 OVERWRITE 是否弹确认框。
+   * @param {number} slot
+   * @returns {boolean}
+   * @private
+   */
+  #hasExistingSave(slot) {
+    if (!Array.isArray(this.#saves)) return false;
+    return this.#saves.some((s) => s.slot === slot && s.type === 'manual');
   }
 
   /**

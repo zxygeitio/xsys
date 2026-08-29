@@ -194,6 +194,18 @@ export class ConnectPath extends VisualPuzzle {
     }
   }
 
+  /**
+   * 断开连接（UI 的“取消连接”必须同步到模型，
+   * 否则 validate 会忽略玩家的断开操作、连接只增不减）。
+   * @param {string} fromId
+   * @param {string} toId
+   */
+  disconnect(fromId, toId) {
+    this.#connections = this.#connections.filter(
+      (c) => !(c.from === fromId && c.to === toId),
+    );
+  }
+
   validate() {
     // 检查是否所有目标节点都连通
     const targets = this.data.targets || [];

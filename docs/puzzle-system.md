@@ -23,34 +23,23 @@
 
 ## 📦 系统架构
 
-### 类层次
+### 类层次（实际代码结构）
+
+代码中每个谜题类型对应 **一个源文件**，通过 `data` 字段区分具体子类（不再为每种算法维护独立文件）：
 
 ```
-PuzzleBase（抽象基类）
-├── CipherPuzzle（加密密码）
-│   ├── CaesarCipher
-│   ├── Base64Cipher
-│   ├── MorseCode
-│   ├── BinaryCipher
-│   ├── VigenereCipher
-│   └── HexCipher
-├── LogicPuzzle（逻辑推理）
-│   ├── NumberSequence
-│   ├── BooleanLogic
-│   ├── LogicCircuit
-│   └── SudokuVariant
-├── VisualPuzzle（视觉谜题）
-│   ├── HexJigsaw
-│   ├── SpotDifference
-│   ├── MirrorFlip
-│   ├── ConnectPath
-│   └── LockPicker
-└── NarrativePuzzle（叙事解谜）
-    ├── CodeLogReader
-    ├── FileCompare
-    ├── TimelineReconstruct
-    └── CodedLetter
+src/game/puzzles/
+├── PuzzleBase.js                # 抽象基类（生命周期 + 事件 + 校验）
+├── CipherPuzzle.js              # 加密密码（按 data.type 分发：caesar / base64 / morse / binary / vigenere / hex）
+├── LogicPuzzle.js               # 逻辑推理（按 data.type 分发：sequence / boolean / circuit / sudoku）
+├── VisualPuzzle.js              # 视觉谜题（按 data.type 分发：hex-jigsaw / spot-diff / mirror / connect / lock）
+├── NarrativePuzzle.js           # 叙事解谜（按 data.type 分发：code-log / file-compare / timeline / coded-letter）
+├── GenericAnswerPuzzle.js       # 通用答案输入（用于第 8/12/14/15 等只需单行文本答案的工作台）
+└── PuzzleManager.js             # 注册 / 启动 / 提交 / 暂停的统一入口
 ```
+
+> 早期 v1.0 设计中每个子类（CaesarCipher、Base64Cipher 等）都是独立文件。重构后改为单文件 + 数据驱动，**共 6 个源文件（4 类 + GenericAnswer + PuzzleBase）**，并减少代码重复。
+> 上面的「类层次」是设计意图，与 `src/game/puzzles/` 目录对齐后保留为抽象关系。
 
 ### 生命周期
 
@@ -192,7 +181,7 @@ export class CaesarCipher extends CipherPuzzle {
   "id": "caesar-1",
   "type": "cipher-caesar",
   "title": "神秘邮件",
-  "ciphertext": "ZLQYH PU AOL JOLCLU PUJL WVZZPZ HUK ZVTL OHUK",
+  "ciphertext": "NOVZA PU AOL TPKKSL AOLF DHAJO HUK DVUA ZAVW",
   "shift": 7,
   "answer": "GHOST IN THE MIDDLE THEY WATCH AND WONT STOP",
   "ui": {
@@ -392,7 +381,7 @@ export class VigenereCipher extends CipherPuzzle {
   "id": "vigenere-1",
   "type": "cipher-vigenere",
   "title": "诺娃的私人日志",
-  "ciphertext": "ZBLFV KP JPNWYL...",
+  "ciphertext": "AGIVZ OR VRTDFIXIAG...",
   "key": "AVA",
   "answer": "ALIVE OR ARTIFICIAL",
   "hints": [

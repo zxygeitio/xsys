@@ -15,8 +15,8 @@
       "type": "cipher-vigenere",
       "title": "完整真相密码",
       "data": {
-        "ciphertext": "ZRYPELX YVCCVFPN...",
-        "key": "真相",
+        "ciphertext": "HTI ZRIFL OS FQZKAZQH...",
+        "key": "OMEGA",
         "answer": "THE TRUTH IS REVEALED"
       },
       "hints": ["OMEGA 给你的最后礼物。"],

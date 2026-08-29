@@ -135,7 +135,12 @@ export class AssetLoader {
     const text = await response.text();
     const blob = new Blob([text], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
-    return this.#loadImage(url);
+    try {
+      return await this.#loadImage(url);
+    } finally {
+      // 图片加载完成后 objectURL 不再被引用，及时释放避免内存泄漏
+      URL.revokeObjectURL(url);
+    }
   }
 
   /**

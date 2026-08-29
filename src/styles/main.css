@@ -20,6 +20,10 @@
   /* 字体 */
   --font-mono: 'Courier New', 'Consolas', monospace;
   --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+
+  /* UI 字号缩放系数。SettingsMenu 字号滑块通过 setProperty('--ui-font-scale', value) 写入；
+     受影响元素使用 calc(var(--ui-font-scale) * 1em)。默认 1.0，范围 0.85 ~ 1.30。 */
+  --ui-font-scale: 1;
 }
 
 * {

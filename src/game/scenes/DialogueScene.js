@@ -135,7 +135,7 @@ export class DialogueScene extends BaseScene {
         const index = parseInt(detail.key, 10) - 1;
         await this.#engine.selectChoice(index);
       } else if (detail.type === 'keydown' && detail.key === 'Escape') {
-        await this.game.sceneManager.pop();
+        this.#deferredEscapePop();
       } else if (detail.type === 'keydown' && (detail.key === 's' || detail.key === 'S')) {
         // 快速跳过：按 S 键触发
         await this.#engine.skip();
@@ -145,6 +145,23 @@ export class DialogueScene extends BaseScene {
 
     // 存储引用以便清理（私有字段，避免命名冲突）
     this.#inputHandler = handler;
+  }
+
+  /**
+   * Esc 关闭当前对话节点。
+   * 必须延迟到下一个宏任务再 pop：omega:input 是在原始 keydown 监听中同步派发的，
+   * HUD 的 keydown 监听（暂停热键）会在同一次按键中随后执行。若立即 pop，
+   * HUD 会看到“对话已消失”而在同一按键上再打开暂停层，造成一次按键两个副作用；
+   * 延迟后 HUD 检查时对话框仍在 DOM 中，会把 Esc 留给对话层。
+   * @private
+   */
+  #deferredEscapePop() {
+    window.setTimeout(() => {
+      // 场景可能已通过 dialogue:end 或切场景退出，此时不再触发 pop
+      if (this.#engine) {
+        this.game.sceneManager.pop();
+      }
+    }, 0);
   }
 
   /**
@@ -173,6 +190,9 @@ export class DialogueScene extends BaseScene {
     this.#settingsUnsubscribe?.();
     this.#settingsUnsubscribe = null;
     this.#cleanupInput();
+    // 中止引擎：退订等待中的全局 puzzle:resolved 监听并中断挂起的推进，
+    // 防止场景退出后引擎仍持有全局监听器（泄漏）或继续推进节点。
+    this.#engine?.abort();
     this.#dialogBox?.destroy();
     this.#dialogBox = null;
     this.#engine = null;

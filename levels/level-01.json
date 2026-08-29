@@ -22,13 +22,14 @@
         "shift": 7,
         "answer": "GHOST IN THE MIDDLE THEY WATCH AND WONT STOP"
       },
+      "maxAttempts": 5,
       "ui": {
         "showShiftSlider": true,
         "maxAttempts": 5
       },
       "hints": [
         "凯撒密码只是字母表的循环移位。",
-        "尝试偏移 7：A→H, B→I, C→J",
+        "滑块调到偏移 7（解密方向）：H→A、I→B、J→C。",
         "解密后是英文。"
       ],
       "onSolve": {

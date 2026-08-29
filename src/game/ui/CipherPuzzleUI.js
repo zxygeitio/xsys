@@ -1,5 +1,5 @@
 import { PuzzleUI } from './PuzzleUI.js';
-import { CaesarCipher, VigenereCipher, Base64Cipher, MorseCode, BinaryCipher } from '../puzzles/CipherPuzzle.js';
+import { CaesarCipher, VigenereCipher, MorseCode } from '../puzzles/CipherPuzzle.js';
 
 /**
  * CipherPuzzleUI - 加密密码谜题 UI
@@ -16,6 +16,9 @@ export class CipherPuzzleUI extends PuzzleUI {
   /** @type {HTMLElement|null} */ #shiftValue;
   /** @type {HTMLElement|null} */ #morsePlayer;
   /** @type {number} */ #currentShift = 0;
+  /** @type {AudioContext|null} */ #audioCtx = null;
+  /** @type {OscillatorNode[]} */ #scheduledOscillators = [];
+  /** @type {number|null} */ #morseIdleTimer = null;
 
   renderContent(container) {
     const type = this.puzzle.config.type || 'cipher-caesar';
@@ -35,7 +38,8 @@ export class CipherPuzzleUI extends PuzzleUI {
 
     // Caesar：shift 滑块 + 实时预览
     if (type === 'cipher-caesar') {
-      this.#currentShift = this.puzzle.config.data.shift || 0;
+      // 滑块必须从 0 开始：若直接用谜底的移位初始化，预览区会立刻显示完整明文
+      this.#currentShift = 0;
       this.#renderCaesarControls(container);
     } else if (type === 'cipher-vigenere') {
       this.#renderVigenereControls(container);
@@ -60,11 +64,15 @@ export class CipherPuzzleUI extends PuzzleUI {
 
     container.appendChild(this.#previewEl);
 
-    // 控件可能在预览区创建前完成初始化；此处统一刷新，确保默认参数立即可见。
-    this.#updatePreview(type === 'cipher-vigenere' ? this.puzzle.config.data.key : undefined);
+    // 控件可能在预览区创建前完成初始化；此处统一刷新一次。
+    // 防泄露约定：凯撒按当前滑块值预览（初始为 0，显示的仍是密文）；
+    // vigenere 在玩家未输入密钥、base64/morse/binary 无自动解码分支时预览保持隐藏。
+    this.#updatePreview();
 
     // Enter 提交
     this.#inputEl.addEventListener('keydown', (e) => {
+      // 输入法组合期间（isComposing / keyCode 229）不触发提交
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         this.element?.querySelector('.puzzle-btn-submit')?.click();
@@ -136,7 +144,9 @@ export class CipherPuzzleUI extends PuzzleUI {
     keyInput.type = 'text';
     keyInput.className = 'cipher-key-input';
     keyInput.placeholder = '输入密钥';
-    keyInput.value = this.puzzle.config.data.key || '';
+    // 密钥必须由玩家推理得出（如 level-11 vigenere-2 的 key 本身就是谜题目标），
+    // 绝不能用 config.data.key 预填输入框或初始化预览。
+    keyInput.value = '';
     keyInput.addEventListener('input', (e) => {
       this.#updatePreview(e.target.value);
     });
@@ -144,8 +154,6 @@ export class CipherPuzzleUI extends PuzzleUI {
     wrap.appendChild(label);
     wrap.appendChild(keyInput);
     container.appendChild(wrap);
-
-    this.#updatePreview(this.puzzle.config.data.key);
   }
 
   /**
@@ -177,9 +185,6 @@ export class CipherPuzzleUI extends PuzzleUI {
 
     this.#morsePlayer.appendChild(reference);
     container.appendChild(this.#morsePlayer);
-
-    // 默认预览
-    this.#updatePreview();
   }
 
   /**
@@ -199,6 +204,21 @@ export class CipherPuzzleUI extends PuzzleUI {
   }
 
   /**
+   * 获取（或复用）AudioContext。
+   * 浏览器对 AudioContext 实例数量有上限，反复 new 超过 6 个后播放会静默失效。
+   * @returns {AudioContext}
+   * @private
+   */
+  #getAudioContext() {
+    if (!this.#audioCtx || this.#audioCtx.state === 'closed') {
+      this.#audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } else if (this.#audioCtx.state === 'suspended') {
+      this.#audioCtx.resume?.().catch(() => {});
+    }
+    return this.#audioCtx;
+  }
+
+  /**
    * 播放摩斯电码
    * @private
    */
@@ -206,7 +226,7 @@ export class CipherPuzzleUI extends PuzzleUI {
     const morse = this.puzzle.config.data.morse || MorseCode.encode(this.puzzle.config.data.ciphertext);
     const tokens = morse.split('');
 
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = this.#getAudioContext();
     let time = ctx.currentTime;
 
     tokens.forEach((token) => {
@@ -222,6 +242,16 @@ export class CipherPuzzleUI extends PuzzleUI {
         time += 0.4;
       }
     });
+
+    // 播放结束后挂起上下文释放资源；再次播放时 #getAudioContext 会自动 resume。
+    if (this.#morseIdleTimer) clearTimeout(this.#morseIdleTimer);
+    const idleMs = Math.max(0, Math.ceil((time - ctx.currentTime) * 1000) + 200);
+    this.#morseIdleTimer = setTimeout(() => {
+      this.#morseIdleTimer = null;
+      if (this.#audioCtx && this.#audioCtx.state === 'running') {
+        this.#audioCtx.suspend?.().catch(() => {});
+      }
+    }, idleMs);
   }
 
   /**
@@ -240,11 +270,64 @@ export class CipherPuzzleUI extends PuzzleUI {
     gain.connect(ctx.destination);
     osc.start(when);
     osc.stop(when + duration + 0.01);
+
+    // 记录已排程的振荡器，销毁/停止播放时统一终止
+    this.#scheduledOscillators.push(osc);
+    osc.onended = () => {
+      this.#scheduledOscillators = this.#scheduledOscillators.filter((item) => item !== osc);
+      try {
+        osc.disconnect();
+      } catch {
+        // 已断开
+      }
+      try {
+        gain.disconnect();
+      } catch {
+        // 已断开
+      }
+    };
+  }
+
+  /**
+   * 停止摩斯播放并释放音频资源（destroy 与页面离开时调用）
+   * @private
+   */
+  #stopMorseAudio() {
+    if (this.#morseIdleTimer) {
+      clearTimeout(this.#morseIdleTimer);
+      this.#morseIdleTimer = null;
+    }
+    this.#scheduledOscillators.forEach((osc) => {
+      try {
+        osc.stop(0);
+      } catch {
+        // 已停止
+      }
+      try {
+        osc.disconnect();
+      } catch {
+        // 已断开
+      }
+    });
+    this.#scheduledOscillators = [];
+
+    const ctx = this.#audioCtx;
+    this.#audioCtx = null;
+    if (ctx && ctx.state !== 'closed') {
+      ctx.close?.().catch(() => {});
+    }
+  }
+
+  destroy() {
+    this.#stopMorseAudio();
+    super.destroy();
   }
 
   /**
    * 更新预览
-   * @param {string} [key]
+   * 仅凯撒（按玩家调节的 shift）与 vigenere（按玩家实际输入的 key）提供实时解码预览；
+   * base64/morse/binary 不做自动解码预览，避免打开谜题即显示完整明文。
+   * @param {string} [key] 玩家在密钥输入框中实际输入的密钥
    * @private
    */
   #updatePreview(key) {
@@ -257,15 +340,6 @@ export class CipherPuzzleUI extends PuzzleUI {
       preview = CaesarCipher.decode(this.puzzle.config.data.ciphertext, this.#currentShift);
     } else if (type === 'cipher-vigenere' && key) {
       preview = VigenereCipher.decode(this.puzzle.config.data.ciphertext, key);
-    } else if (type === 'cipher-base64') {
-      preview = Base64Cipher.decode(this.puzzle.config.data.ciphertext);
-    } else if (type === 'cipher-morse') {
-      preview = MorseCode.decode(this.puzzle.config.data.morse || MorseCode.encode(this.puzzle.config.data.ciphertext));
-    } else if (type === 'cipher-binary') {
-      const encoding = this.puzzle.config.data.encoding || 'binary';
-      preview = encoding === 'hex'
-        ? BinaryCipher.hexToText(this.puzzle.config.data.ciphertext)
-        : BinaryCipher.binaryToText(this.puzzle.config.data.ciphertext);
     }
 
     if (preview) {

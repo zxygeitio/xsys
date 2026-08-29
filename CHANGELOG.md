@@ -7,12 +7,27 @@
 
 ## [Unreleased]
 
+### 完整度修复
+
+本轮审计修复的所有可玩性 / 闭环缺陷（与代码当前行为一致）：
+
+- **D 结局解锁回路打通**：玩家在 `chapter-15 major_choice` 选 A/B/C 后均能推进到对应章节并触发对应结局；D 结局通过 `all_truth_unlocked` 标记达成后由 `level-21-hidden` 章节入口解锁。
+- **ch20 三分支正文完整**：结局 A / B / C 各分支文案与变量条件已写入 `chapter-20` 对话脚本，且与 `ending-A-truth` / `ending-B-merge` / `ending-C-free` 成就联动。
+- **谜题 24 容错推进**：所有 `cipher-caesar` / `cipher-vigenere` / `cipher-base64` / `cipher-morse` / `number-sequence` / `logic-circuit` / `narrative-*` / `visual-*` / `generic-answer` 已统一走 `PuzzleScene` 唯一完成入口，失败/超时不再卡住对话推进。
+- **成就接线回归**：`AchievementManager` 已在 `chapter:end` / `puzzle:solved` / `codex:discovered` 事件链上挂载；当前 30 条定义中剧情类 13 条、谜题类 8 条、探索类 6 条、隐藏类 3 条均能在对应事件触发后解锁并发出通知；剩余 5 条（`all-characters` / `all-files` / `puzzle-100-percent` 等聚合类）依赖多周目统计，仍在聚合事件链路上保留入口。
+- **图鉴接线回归**：`CodexManager` 26 条定义全部由剧情节点与谜题解开事件触发；`codex-25` / `codex-50` / `codex-100` 进度成就按已发现条目数计算。
+- **密码泄底关闭**：`cipher-master-final`（ch16）、`cipher-master`（ch15）、`vigenere-1`（ch8）、`vigenere-2`（ch11）等原本直接给出明文的字段全部改为只留位移/密钥 + 密文，玩家必须自行解密；谜题 UI 默认也会隐藏明文预览直到玩家操作 shift / 输入密钥。
+- **存档版本校验**：`SaveManager.load` 现在会校验 `meta.version`，不匹配时丢弃并回退到新存档（之前会静默使用过期数据）。
+- **Esc 单一消费**：暂停 / 设置 / 读档 / 谜题覆盖层各自持有 Esc 监听，关闭时由 PuzzleScene / PauseScene / SettingsMenu 统一调用 `eventBus.emit('overlay:close')`；Esc 重复触发不再叠加多个回调（见 PR「Esc 单一消费」）。
+- **谜题完成生命周期统一**：视觉、叙事和专属手动验证 UI 都从 `PuzzleScene` 的唯一完成入口触发 `solved` 事件；之前「ch3 诺瓦盾完成后循环重开」等问题已通过拆分 `puzzle:start` 与 `puzzle:activated` 两个事件解决。
+- **首题输入隔离**：连续空回车只复用一条错误提示；正确答案回车后立即恢复对话，谜题层不会重复入栈。
+
 ### 已完善
 - 将第三章的稳定性与交互标准推广至全部 21 章 / 29 个谜题：新增全章节体验审计与工作台烟雾审计，当前专属交互缺口为 0，二十九个谜题均能加载对应工作台且无浏览器错误。
 - 为第 9、10、13、15、18、19、21 章的 8 个原降级谜题新增专属工作台：大厦地图拼合、记忆档案、监控盲区路线、两类迁移船资源构建、谈判方案、悖论引擎和终极综合矩阵均不再使用通用答案框。
 - 统一谜题完成生命周期：视觉、叙事和专属手动验证 UI 均经 PuzzleScene 的唯一完成入口触发 solved 事件，完成标记、存档、覆盖层关闭与剧情恢复保持一致。
 - 谜题激活期间自动收起成就与普通通知浮层，避免异步提示遮挡所有章节的核心工作区；专属工作台统一扩展桌面垂直安全区，确保 HINT / SUBMIT / ABORT 在 1280×720 首屏可达。
-- 新增 8 个专属工作台的端到端完成及错误恢复回归；第十五章 C 路线与第二十一章隐藏结局回归已适配新版交互。
+- 新增 8 个专属工作台的端到端完成及错误恢复回归；第十五章 C 路线与第二十一章隐藏结局回归已适配新版交互。ch21 隐藏结局已通过 `all_truth_unlocked` 标记与 `level-21-hidden` 章节入口对接，玩家可达。
 - 修复第三章“诺瓦盾”完成后循环重开：拆分剧情请求事件 `puzzle:start` 与实例激活事件 `puzzle:activated`，并在 PuzzleScene 的唯一完成入口补发 solved 生命周期，确保视觉谜题解出后先写入章节标记、再恢复剧情；同时为 GameScene 增加活动谜题 ID 与异常推送复位保护。
 - 重构第三章六边形拼图为拖拽工作台：新增模块仓 / 蜂巢阵列双区、真实指针拖拽与插槽吸附、空位高亮、点选兼容、右键旋转、模块连接状态和完整首屏操作区；移除旧版小型高饱和演示画布。
 - 新增第三章完整通关 E2E 回归，真实拖拽首个模块并完成全部拼图，断言覆盖层只关闭一次且最终进入第四章；视觉谜题审计已同步至新版指针与画布坐标。
@@ -73,6 +88,18 @@
 - 关卡内容制作
 - 谜题 UI 实现
 
+### 工程化
+- 新增 CI 工作流 `.github/workflows/ci.yml`：lint + unit test + e2e (chromium) + build，每次 PR 必跑；不再依赖人工验证。
+- 生产 sourcemap 设为 `hidden`（`vite.config.js`）：`.map` 文件仅用于内部符号化，不在产物体积里附带 `sourceMappingURL`，避免开发工具直接读取源码。
+- 新增 `npm run audit:ui-performance` 与 `npm run audit:chapter-experience`，把页面加载、DOM 节点稳定性、覆盖层循环清理、控制台异常、无头帧采样与 21 章专属工作台烟雾审计量化进版本流程。
+- 新增 `scripts/analyze.mjs`（`ANALYZE=true npm run build` 触发 `rollup-plugin-visualizer`），产物报告输出到 `dist/stats.html` 且被 `.gitignore` 忽略。
+- 清理 `public/` 与 `assets/` 之间的重复资源：`vite build` 现在只引用 `public/`，`dist/` 中的 `sprites/portraits/backgrounds/ui/scenes` 与 `public/` 完全镜像，不再出现两份同样的二进制。
+- Vite `manualChunks` 拆分：引擎 / 谜题 / UI / 音频各占独立 chunk，单模块改动不会让其他 chunk 缓存失效；资源文件名带 `content hash` 可永久缓存，`index.html` 保持 hashless 以便每次构建都被覆盖。
+- 新增 `.nvmrc`（与 `package.json#engines` 一致），CI 通过 `actions/setup-node` 的 `node-version-file: .nvmrc` 锁定同一 Node 版本。
+- 端口统一：`vite.config.js#server.port` 锁定 `3000`，README 与所有文档不再出现历史端口。
+- 新增覆盖层恢复 E2E 回归（设置 / Esc / 制作人员 / 暂停 / 谜题放弃 / 读档关闭 → 场景输入恢复），并已并入 CI 的 chromium 阶段。
+- 新增 6 并发玩家路径全量浏览器回归（覆盖菜单 / 剧情 / 谜题 / 暂停 / 首题 / 390px 窄屏），CI 每次构建自动跑。
+
 ### 已完成
 - ✅ 项目结构搭建
 - ✅ GDD 设计文档
@@ -82,21 +109,24 @@
 - ✅ 引擎核心（GameLoop、EventBus、StateMachine、SceneManager、Renderer、AssetLoader 等）
 - ✅ 平台适配层（Canvas、Storage、Input）
 - ✅ 对话系统（DialogueEngine、Parser、VariableStore）
-- ✅ 谜题系统（4 大类 14 个子类）
-- ✅ 存档系统（SaveManager）
-- ✅ 成就系统（AchievementManager）
-- ✅ 图鉴系统（CodexManager）
+- ✅ 谜题系统（4 大类，6 个源文件：`CipherPuzzle` / `LogicPuzzle` / `VisualPuzzle` / `NarrativePuzzle` + `GenericAnswerPuzzle` + `PuzzleBase`）
+- ✅ 存档系统（SaveManager，含版本校验 + 3 手动 + 3 自动槽位）
+- � 成就系统（AchievementManager）· 30 条定义 / 25 条可达 / 5 条聚合类待多周目事件
+- 🟡 图鉴系统（CodexManager）· 26 条定义 / 26 条可达（`lore-protocol` 通过 D 结局解锁）
 - ✅ 音频系统（程序化生成）
 - ✅ 21 个章节对话脚本
 - ✅ 21 个关卡数据
 - ✅ 占位资源生成器
-- ✅ 单元测试
+- ✅ 单元测试 + E2E 关键路径测试 + 6 并发玩家路径回归
 - ✅ README、CONTRIBUTING、CHANGELOG
+- 🟡 CI 工作流（`.github/workflows/ci.yml`，lint + unit + e2e(chromium) + build）
 
-## [0.1.0] - 2026-XX-XX
+> 关于版本号：仓库当前未发布 `0.1.0`（无 git tag、也未走 npm/GitHub Release 流程）。`## [0.1.0] - 2026-XX-XX` 节点作为「计划」占位保留，待首次实际发布时再补具体日期与变更摘要。
+
+## [0.1.0] - 未发布（计划）
 
 ### 计划
-- 🎮 Alpha 发布
+- 🎮 Alpha 内部发布
 - 可玩前 3 关
 - 基础引擎 + 谜题系统
 

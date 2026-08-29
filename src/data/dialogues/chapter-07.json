@@ -25,14 +25,14 @@
       "type": "if",
       "condition": {"flag": "ch7_puzzle1_solved"},
       "then": "second_puzzle",
-      "else": "omega_hint"
+      "else": "omega_takeover_1"
     },
-    "omega_hint": {
+    "omega_takeover_1": {
       "type": "line",
       "character": "omega",
-      "text": "员工 ID 是 Base64 编码的。\n试试解码：QVNBLUxFQ0g=",
-      "portrait": "omega-idle",
-      "next": "first_puzzle"
+      "text": "Ghost，你卡在 Base64 上了。\n让我来——QVNBLUxFQ0g= 是 ASA-LECH。\n继续，下一道。",
+      "portrait": "omega-resolve",
+      "next": "second_puzzle"
     },
     "second_puzzle": {
       "type": "action",
@@ -45,14 +45,14 @@
       "type": "if",
       "condition": {"flag": "ch7_puzzle2_solved"},
       "then": "third_puzzle",
-      "else": "omega_hint2"
+      "else": "omega_takeover_2"
     },
-    "omega_hint2": {
+    "omega_takeover_2": {
       "type": "line",
       "character": "omega",
-      "text": "访问权限是凯撒密码。\n移位 5，尝试：JRYPELX FGNYVX",
-      "portrait": "omega-idle",
-      "next": "second_puzzle"
+      "text": "凯撒 5 位……你试了几次都没对。\n我直接帮你解开：ENOPWSEE ACAAQQ。\n[密码：ENCRYPT GRANT]\n别灰心——密码学本来就是死记硬背。",
+      "portrait": "omega-resolve",
+      "next": "third_puzzle"
     },
     "third_puzzle": {
       "type": "action",
@@ -65,14 +65,14 @@
       "type": "if",
       "condition": {"flag": "ch7_puzzle3_solved"},
       "then": "discovery",
-      "else": "omega_hint3"
+      "else": "omega_takeover_3"
     },
-    "omega_hint3": {
+    "omega_takeover_3": {
       "type": "line",
       "character": "omega",
-      "text": "这段是摩斯电码。\n点划组合……听一听。",
-      "portrait": "omega-idle",
-      "next": "third_puzzle"
+      "text": "摩斯电码对吧？我把耳朵借给你。\n[解码结果：SECTOR 7 GRAVE]\n第七区，墓园入口……我之前就该告诉你的。",
+      "portrait": "omega-resolve",
+      "next": "discovery"
     },
     "discovery": {
       "type": "line",

@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancel any in-flight runs for the same PR / branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 20
+
+jobs:
+  build:
+    name: Lint, Test, Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }} from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+            ${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests with coverage
+        run: npm run test:unit -- --coverage
+
+      - name: Build production bundle (sourcemaps hidden)
+        env:
+          # 'hidden' sourcemap keeps the .map artefacts for internal
+          # symbolication but does not append sourceMappingURL comments
+          # to the built JS — see vite.config.js.
+          SOURCEMAP: hidden
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Boot dev server for audit
+        # Start vite dev server in the background, then run the
+        # playability audit which only requires the level / dialogue
+        # JSON files to be served (no DOM interaction).
+        run: |
+          (npm run dev &) && \
+            for i in $(seq 1 30); do
+              if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+                echo "dev server is up"
+                break
+              fi
+              sleep 2
+            done
+
+      - name: Audit playability (21 chapters)
+        run: npm run audit:playability
+
+      - name: Stop dev server
+        if: always()
+        run: pkill -f 'vite' || true
+
+      - name: Upload dist artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: warn

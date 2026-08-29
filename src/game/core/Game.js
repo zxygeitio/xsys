@@ -18,6 +18,7 @@ import { AchievementManager } from '../achievements/AchievementManager.js';
 import { CodexManager } from '../codex/CodexManager.js';
 import { AudioManager } from '../audio/AudioManager.js';
 import { AchievementNotification } from '../ui/AchievementNotification.js';
+import { getToast } from '../ui/Toast.js';
 
 const logger = new Logger('Game');
 
@@ -236,15 +237,33 @@ export class Game {
     this.loop.setUpdateCallback((dt) => this.#update(dt));
     this.loop.setRenderCallback((alpha) => this.#render(alpha));
     this.loop.setBlurCallback((paused) => {
-      // 失焦时暂停音频
-      this.audioManager?.pause?.();
-      // 失焦时显示暂停覆盖
+      // 失焦/聚焦的 UI 反馈：显示/隐藏 #blurred-overlay，
+      // 避免玩家在切走标签页时误以为游戏崩溃。
+      const blurred = document.getElementById('blurred-overlay');
+      if (blurred) {
+        blurred.classList.toggle('hidden', !paused);
+      }
       if (paused) {
+        // 失焦：暂停音频并广播暂停
+        this.audioManager?.pause?.();
         this.eventBus?.emit('game:pause');
+      } else {
+        // 重新聚焦（失焦自动暂停被恢复）：对称恢复音频
+        this.audioManager?.resume?.();
       }
     });
     // 初始化成就通知 UI（监听事件）
     this.achievementNotification = new AchievementNotification();
+
+    // 桥接 toast:show 事件到 Toast 单例（start() 在 DOM 就绪后被调用，
+    // 场景/UI 层只发事件，不直接依赖 Toast）
+    this.eventBus.on('toast:show', (config) => {
+      try {
+        getToast().show(config);
+      } catch (err) {
+        logger.warn('显示 Toast 通知失败', err);
+      }
+    });
   }
 
   /**

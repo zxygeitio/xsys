@@ -13,8 +13,10 @@ export class LogicPuzzle extends PuzzleBase {}
  */
 export class NumberSequence extends LogicPuzzle {
   validate(input) {
-    const num = parseInt(input, 10);
-    return num === this.data.answer;
+    // 严格整数校验：parseInt('12abc') === 12 会把脏输入误判为正确。
+    if (typeof input === 'number') return input === this.data.answer;
+    if (typeof input !== 'string' || !/^-?\d+$/.test(input.trim())) return false;
+    return parseInt(input, 10) === this.data.answer;
   }
 
   /**

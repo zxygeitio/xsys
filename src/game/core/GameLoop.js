@@ -139,7 +139,9 @@ export class GameLoop {
     const onFocus = () => {
       if (this.#autoPaused) {
         this.#autoPaused = false;
-        // 失焦暂停不会自动恢复，由用户主动恢复（避免竞争状态）
+        // 失焦导致的自动暂停在重新聚焦时恢复，否则主循环会永久冻结
+        this.resume();
+        // 通知外部对称恢复（音频等）
         if (this.#onBlur) {
           try { this.#onBlur(false); } catch (err) { logger.error('聚焦回调执行失败', err); }
         }
@@ -147,6 +149,7 @@ export class GameLoop {
     };
 
     window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
     window.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         onBlur();

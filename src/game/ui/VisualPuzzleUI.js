@@ -74,6 +74,14 @@ export class HexJigsawPuzzleUI extends VisualPuzzleUI {
   }
 
   /**
+   * 销毁：移除 canvas 上的事件监听，避免已销毁的工作区继续响应指针事件。
+   */
+  destroy() {
+    this.#teardownEvents();
+    super.destroy();
+  }
+
+  /**
    * 初始化拼图块
    * @private
    */
@@ -285,7 +293,7 @@ export class HexJigsawPuzzleUI extends VisualPuzzleUI {
   }
 
   /**
-   * 清理 canvas 事件监听器
+   * 清理 canvas 事件监听器（由 destroy 调用）
    * @private
    */
   #teardownEvents() {
@@ -576,6 +584,8 @@ export class ConnectPathPuzzleUI extends VisualPuzzleUI {
       targetButton.addEventListener('click', () => {
         if (this.#connectedTargets.has(target)) {
           this.#connectedTargets.delete(target);
+          // 同步断开模型侧连接，否则 validate 仍会认为目标连通。
+          this.puzzle.disconnect?.(source, target);
           targetButton.classList.remove('connected');
           targetButton.textContent = `连接 ${target}`;
         } else {

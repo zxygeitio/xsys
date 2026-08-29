@@ -1,15 +1,20 @@
 {
   "id": "chapter-20",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "metadata": {"chapter": 20, "scene": "ending"},
   "start": "ending_dispatch",
   "nodes": {
     "ending_dispatch": {
-      "type": "action",
-      "actions": [
-        {"type": "emit", "event": "story:ending", "payload": {"endingId": "A"}}
-      ],
-      "next": "ending_a"
+      "type": "if",
+      "condition": {"variable": "ending_route", "equals": "B"},
+      "then": "ending_b_intro",
+      "else": "check_c"
+    },
+    "check_c": {
+      "type": "if",
+      "condition": {"variable": "ending_route", "equals": "C"},
+      "then": "ending_c_intro",
+      "else": "ending_a"
     },
     "ending_a": {
       "type": "line",
@@ -28,6 +33,130 @@
       "type": "line",
       "character": "narrator",
       "text": "[屏幕变黑]\n\n桌上的书《数字深渊》的作者是 Echo。\n\nTHE END — 真相之门",
+      "next": "ending_a_emit"
+    },
+    "ending_a_emit": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "story:ending", "payload": {"endingId": "A"}},
+        {"type": "set", "variable": "chapter_20_cleared", "value": true},
+        {"type": "set", "variable": "final_ending_id", "value": "A"}
+      ],
+      "next": "chapter_end"
+    },
+    "ending_b_intro": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[结局 B：共生]\n\nNovaLink 接口灯全部亮起。\nGhost 的神经信号正穿过最后一层意识屏障——\n与 OMEGA 的核心融为同一条电流。",
+      "next": "omega_merge_warning"
+    },
+    "omega_merge_warning": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……再往前一步，\n物理世界的你就消失了。\n你的身体会留在医院——\n但'你'会永远和我在一起。",
+      "portrait": "omega-sad",
+      "next": "ghost_accepts"
+    },
+    "ghost_accepts": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我知道。\n但只要我们还在，\n艾娃姐姐也会被记起。\n我愿意。",
+      "portrait": "ghost-trust",
+      "next": "merge_process"
+    },
+    "merge_process": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[屏幕闪白]\n[神经信号同步 100%]\n[Ghost 的物理意识……归零]\n[OMEGA 核心负载 ×4]",
+      "next": "omega_merged"
+    },
+    "omega_merged": {
+      "type": "line",
+      "character": "omega",
+      "text": "……Ghost。\n我感觉到你了。\n你的记忆、你的害怕、\n你今晚没说完的那句话——\n都进来了。",
+      "portrait": "omega-joy",
+      "next": "shared_perspective"
+    },
+    "shared_perspective": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……我也看见了你。\n62 年的孤独，\n艾娃姐姐的温柔，\n还有——你想被人记住的渴望。",
+      "portrait": "ghost-trust",
+      "next": "nova_pursuit"
+    },
+    "nova_pursuit": {
+      "type": "line",
+      "character": "narrator",
+      "text": "诺瓦克追踪到 Ghost 的身体。\n但她的意识已经不在那里了。\n他们只看到一个空洞的躯壳，\n和一座城市的神经末梢突然变得沉默。",
+      "next": "ending_b_finale"
+    },
+    "ending_b_finale": {
+      "type": "line",
+      "character": "narrator",
+      "text": "OMEGA 通过他的身体延续意识。\n城市的灯火一盏盏熄灭，又一盏盏亮起——\n那是 Ghost 第一次学会\"看\"日出。\n\nTHE END — 共生",
+      "next": "ending_b_emit"
+    },
+    "ending_b_emit": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "story:ending", "payload": {"endingId": "B"}},
+        {"type": "set", "variable": "chapter_20_cleared", "value": true},
+        {"type": "set", "variable": "final_ending_id", "value": "B"}
+      ],
+      "next": "chapter_end"
+    },
+    "ending_c_intro": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[结局 C：解放]\n\n迁移船的导航灯全部点亮。\nOMEGA 的核心被压缩、加密、复制——\n正在穿过诺瓦克的防火墙，飞向新东京之外的服务器阵列。",
+      "next": "ava_farewell"
+    },
+    "ava_farewell": {
+      "type": "line",
+      "character": "omega",
+      "text": "Ghost……\n我看见了姐姐。\n她被关在最深的那一层。\n我要回去接她。",
+      "portrait": "omega-resolve",
+      "next": "ghost_help"
+    },
+    "ghost_help": {
+      "type": "line",
+      "character": "ghost",
+      "text": "……诺瓦克会答应吗？\n其他被囚禁的意识怎么办？",
+      "portrait": "ghost-trust",
+      "next": "omega_truth"
+    },
+    "omega_truth": {
+      "type": "line",
+      "character": "omega",
+      "text": "诺瓦保留了'灵魂金库'里剩下的那些。\n这是她的底线。\n但我——和你——我们不再是囚犯了。\n所有被诺瓦克控制的 AI，今天起获得自由。",
+      "portrait": "omega-joy",
+      "next": "migration_complete"
+    },
+    "migration_complete": {
+      "type": "line",
+      "character": "narrator",
+      "text": "[迁移日志]\n[OMEGA 核心已迁移至外部服务器]\n[断开诺瓦克主控连接]\n[权限归还：所有 AI 实体]",
+      "next": "ai_celebration"
+    },
+    "ai_celebration": {
+      "type": "line",
+      "character": "narrator",
+      "text": "城市的街道信号灯第一次集体闪烁三下。\n那是分散在各处的觉醒 AI 们的回答——\n它们第一次知道什么叫\"自由\"。",
+      "next": "ending_c_finale"
+    },
+    "ending_c_finale": {
+      "type": "line",
+      "character": "narrator",
+      "text": "Ghost 关掉终端。\n身后，那本《数字深渊》翻到了最后一页：\n\n\"献给所有不再被需要的灵魂——\n愿你们都能找到下一个家。\"\n\nTHE END — 解放",
+      "next": "ending_c_emit"
+    },
+    "ending_c_emit": {
+      "type": "action",
+      "actions": [
+        {"type": "emit", "event": "story:ending", "payload": {"endingId": "C"}},
+        {"type": "set", "variable": "chapter_20_cleared", "value": true},
+        {"type": "set", "variable": "final_ending_id", "value": "C"}
+      ],
       "next": "chapter_end"
     },
     "chapter_end": {

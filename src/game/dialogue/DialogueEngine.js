@@ -16,6 +16,8 @@ export class DialogueEngine {
   /** @type {boolean} */ #waitingForChoice = false;
   /** @type {boolean} */ #isEnded = false;
   /** @type {boolean} */ #skipMode = false;
+  /** @type {boolean} */ #aborted = false;
+  /** @type {Set<() => void>} */ #pendingPuzzleWaits = new Set();
   /** @type {VariableStore} */ #variables;
   /** @type {EventBus} */ #eventBus;
   /** @type {DialogueUI} */ ui;
@@ -57,16 +59,39 @@ export class DialogueEngine {
     this.#currentNodeId = this.#script.start;
     this.#isEnded = false;
     this.#waitingForChoice = false;
+    this.#aborted = false;
 
     this.#eventBus?.emit('dialogue:start', { chapterId: this.#script.id });
     await this.#executeCurrent();
   }
 
   /**
+   * 中止对话引擎（场景退出时调用）。
+   * - 退订所有等待中的全局 puzzle:resolved 监听，防止监听器随场景残留；
+   * - 释放挂起的等待 promise 并停止后续节点推进（不打断已渲染内容，
+   *   也不会 emit dialogue:end，避免触发多余的出栈逻辑）。
+   * 引擎实例中止后不可复用；如需重放请重新 load + start。
+   */
+  abort() {
+    this.#aborted = true;
+    const waits = Array.from(this.#pendingPuzzleWaits);
+    this.#pendingPuzzleWaits.clear();
+    waits.forEach((cleanup) => cleanup());
+  }
+
+  /**
+   * 是否已被中止
+   * @returns {boolean}
+   */
+  isAborted() {
+    return this.#aborted;
+  }
+
+  /**
    * 玩家点击继续
    */
   async continue() {
-    if (this.#isEnded || this.#waitingForChoice) return;
+    if (this.#isEnded || this.#waitingForChoice || this.#aborted) return;
 
     // 正常继续与快速跳过都应先补全文本，避免玩家在阅读时误跨越剧情节点。
     if (this.ui?.isTyping?.()) {
@@ -82,7 +107,7 @@ export class DialogueEngine {
    * 用于玩家已读过的对话
    */
   async skip() {
-    if (this.#isEnded) return;
+    if (this.#isEnded || this.#aborted) return;
     this.#skipMode = true;
     this.#eventBus?.emit('dialogue:skip:start');
 
@@ -90,7 +115,7 @@ export class DialogueEngine {
       // 跳过直到遇到选择节点或结束节点
       let safetyCounter = 0;
       const MAX_SKIP_NODES = 1000; // 防止无限循环
-      while (!this.#isEnded && !this.#waitingForChoice && safetyCounter < MAX_SKIP_NODES) {
+      while (!this.#isEnded && !this.#waitingForChoice && !this.#aborted && safetyCounter < MAX_SKIP_NODES) {
         const node = this.#script?.nodes?.[this.#currentNodeId];
         if (!node) break;
 
@@ -132,7 +157,7 @@ export class DialogueEngine {
    * @param {number} index
    */
   async selectChoice(index) {
-    if (!this.#waitingForChoice) return;
+    if (!this.#waitingForChoice || this.#aborted) return;
     const node = this.#script.nodes[this.#currentNodeId];
     const visibleOptions = this.getVisibleOptions(node);
     const option = visibleOptions[index];
@@ -164,6 +189,7 @@ export class DialogueEngine {
    * @private
    */
   async #executeCurrent() {
+    if (this.#aborted) return;
     const node = this.#script.nodes[this.#currentNodeId];
     if (!node) {
       throw new GameError(`Node not found: ${this.#currentNodeId}`, 'DialogueEngine');
@@ -250,13 +276,23 @@ export class DialogueEngine {
 
   /**
    * 获取可见选项
+   *
+   * 过滤语义：
+   * - `condition` 是显式条件表达式，评估为假 → 隐藏（这是"在某种条件下出现"的写法）；
+   * - `hidden` 是作者标记的"默认隐藏"选项：只有当同时存在 `condition` 时，
+   *   `condition` 评估为真才让它显示；纯 `hidden:true` 且无 `condition`
+   *   的选项视为设计意图上不应被玩家看到，仍保持隐藏（保持向后兼容）。
+   * 这样 chapter-15 的 D 选项（hidden+condition=all_truth_unlocked）
+   * 由 condition 控制显隐，避免解锁条件永远不可达。
    * @param {Object} node
    * @returns {Object[]}
    */
   getVisibleOptions(node) {
     return (node.options || []).filter((opt) => {
+      // condition 永远生效：评估为假则隐藏（用于显式条件显隐）
       if (opt.condition && !this.#variables.evaluate(opt.condition)) return false;
-      if (opt.hidden) return false;
+      // hidden 仅在"没有 condition 时"无条件隐藏；有 condition 时交给上面的判断
+      if (opt.hidden && !opt.condition) return false;
       return true;
     });
   }
@@ -279,6 +315,7 @@ export class DialogueEngine {
    */
   async #executeActions(actions) {
     for (const action of actions) {
+      if (this.#aborted) return;
       await this.#executeAction(action);
     }
   }
@@ -347,6 +384,7 @@ export class DialogueEngine {
    * 等待指定谜题覆盖层关闭。
    * 题目被解出与覆盖层关闭之间有成功提示动画；若在前者继续剧情，
    * 下一道谜题会叠加在当前谜题之上，玩家无法操作。
+   * 订阅句柄登记在 #pendingPuzzleWaits，abort() 时统一退订并释放等待。
    * @param {string} puzzleId
    * @returns {Promise<void>}
    * @private
@@ -355,11 +393,16 @@ export class DialogueEngine {
     if (!this.#eventBus) return Promise.resolve();
 
     return new Promise((resolve) => {
+      const cleanup = () => {
+        unsubscribe();
+        this.#pendingPuzzleWaits.delete(cleanup);
+        resolve();
+      };
       const unsubscribe = this.#eventBus.on('puzzle:resolved', (payload) => {
         if (payload?.puzzleId !== puzzleId) return;
-        unsubscribe();
-        resolve();
+        cleanup();
       });
+      this.#pendingPuzzleWaits.add(cleanup);
     });
   }
 
@@ -397,6 +440,7 @@ export class DialogueEngine {
    * @private
    */
   async #advance() {
+    if (this.#aborted) return;
     const node = this.#script.nodes[this.#currentNodeId];
     if (node?.next) {
       this.#currentNodeId = node.next;
@@ -412,6 +456,7 @@ export class DialogueEngine {
    * @private
    */
   async #advanceTo(nodeId) {
+    if (this.#aborted) return;
     if (!nodeId) {
       this.#end();
       return;
